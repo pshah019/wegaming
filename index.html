@@ -92,13 +92,11 @@
   </div>
 </dialog>
 
-<footer>Notes and added rows save in this browser.</footer>
+<footer>Notes and added rows save in this browser. · Kids app: open <b>/kids/</b> in Safari on the iPad → Share → Add to Home Screen.</footer>
 
 <script>
-const READY = [
-  { name: "Tower Builder", emoji: "🧱", file: "tower-builder-v3.html" },
-  { name: "Find the Animal", emoji: "🐠", file: "find-the-animal-v2.html" }
-];
+// Ready to Play games come from games.json (the Kids app uses the same list)
+let READY = [];
 
 const KEY = "wegaming-v1";
 const store = {
@@ -172,7 +170,8 @@ document.getElementById("notesSave").onclick = () => {
 };
 document.getElementById("notesCancel").onclick = () => dlg.close();
 
-renderReady(); renderList("building"); renderList("review");
+renderList("building"); renderList("review");
+fetch("games.json", { cache: "no-store" }).then(r => r.json()).then(list => { READY = list; renderReady(); });
 </script>
 </body>
 </html>
