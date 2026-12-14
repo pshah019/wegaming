@@ -121,6 +121,37 @@ if (!installed) {
   document.getElementById("installClose").onclick = () => document.body.classList.remove("show-install");
   document.body.classList.add("show-install");
 }
+// Save every game for offline play as soon as the app opens with internet
+const CACHE = "wegaming-kids-v1";
+function toast(text){
+  const t = document.createElement("div");
+  t.textContent = text;
+  t.style.cssText = "position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#3ddc97;color:#06291a;font-weight:800;font-size:20px;padding:14px 22px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:opacity .6s";
+  document.body.append(t);
+  setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 700); }, 3500);
+}
+async function prepareOffline(){
+  if (!("caches" in window) || !navigator.onLine) return;
+  try {
+    const list = await (await fetch("/games.json", { cache: "no-store" })).json();
+    const urls = ["/kids/", "/kids/manifest.webmanifest", "/kids/apple-touch-icon.png", "/kids/icon-192.png", "/kids/icon-512.png", "/games.json", ...list.map(g => "/" + g.file)];
+    const cache = await caches.open(CACHE);
+    const results = await Promise.all(urls.map(async u => {
+      const r = await fetch(u, { cache: "no-store" });
+      if (r.ok) { await cache.put(u, r); return true; }
+      return false;
+    }));
+    if (results.every(Boolean)) {
+      let seen = 0;
+      try { seen = Number(localStorage.getItem("wegaming-offline-count") || 0); } catch(e) {}
+      if (seen !== list.length) {
+        toast("✓ Ready to play without internet");
+        try { localStorage.setItem("wegaming-offline-count", String(list.length)); } catch(e) {}
+      }
+    }
+  } catch(e) {}
+}
+prepareOffline();
 // Block pinch-zoom on iPad
 document.addEventListener("gesturestart", e => e.preventDefault());
 </script>
