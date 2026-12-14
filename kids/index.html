@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>WeGaming</title>
+<link rel="manifest" href="/kids/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/kids/apple-touch-icon.png">
+<link rel="icon" href="/kids/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WeGaming">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1530">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{background:radial-gradient(900px 500px at 80% -10%,#2b2f7a 0%,transparent 60%),#0f1530;color:#fff;
+       font-family:"Arial Rounded MT Bold","Nunito","Trebuchet MS",system-ui,sans-serif}
+  #menu{height:100%;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
+        display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;align-content:center;max-width:1000px;margin:0 auto}
+  .tile{border:0;border-radius:36px;padding:28px 16px 22px;cursor:pointer;color:#14182f;font:inherit;
+        display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 10px 0 rgba(0,0,0,.25);
+        transition:transform .12s}
+  .tile:active{transform:translateY(6px) scale(.97);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .tile .pic{font-size:110px;line-height:1.05}
+  .tile .label{font-size:26px;font-weight:800}
+  .msg{grid-column:1/-1;text-align:center;font-size:22px;opacity:.8}
+  #game{position:fixed;inset:0;display:none;background:#000}
+  #game iframe{width:100%;height:100%;border:0;display:block}
+  #home{position:fixed;top:calc(12px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));z-index:10;
+        width:58px;height:58px;border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(15,21,48,.55);
+        font-size:28px;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  body.playing #menu{display:none}
+  body.playing #game{display:block}
+  body.playing #home{display:flex}
+</style>
+</head>
+<body>
+<main id="menu"><div class="msg">Loading games…</div></main>
+<div id="game"></div>
+<button id="home" aria-label="Back to games">🏠</button>
+
+<script>
+const menu = document.getElementById("menu");
+const game = document.getElementById("game");
+
+function play(g){
+  const f = document.createElement("iframe");
+  f.src = "/" + g.file;
+  f.allow = "autoplay; fullscreen";
+  game.replaceChildren(f);
+  document.body.classList.add("playing");
+}
+document.getElementById("home").onclick = () => {
+  game.replaceChildren();
+  document.body.classList.remove("playing");
+};
+
+fetch("/games.json").then(r => r.json()).then(list => {
+  menu.replaceChildren(...list.map(g => {
+    const b = document.createElement("button");
+    b.className = "tile";
+    b.style.background = g.color || "#3ddc97";
+    const pic = document.createElement("div"); pic.className = "pic"; pic.textContent = g.emoji;
+    const label = document.createElement("div"); label.className = "label"; label.textContent = g.name;
+    b.append(pic, label);
+    b.onclick = () => play(g);
+    return b;
+  }));
+}).catch(() => {
+  menu.innerHTML = '<div class="msg">Open once with internet to get the games 🙂</div>';
+});
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
+}
+// Block pinch-zoom on iPad
+document.addEventListener("gesturestart", e => e.preventDefault());
+</script>
+</body>
+</html>
