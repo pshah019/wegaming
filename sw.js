@@ -42,8 +42,14 @@ self.addEventListener("fetch", event => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
+    const saved = await cache.match(url.pathname, { ignoreSearch: true });
     try {
-      const fresh = await fetch(url.href, { cache: "no-store" });
+      const network = fetch(url.href, { cache: "no-store" });
+      network.catch(() => {});
+      // Spotty Wi-Fi: if a saved copy exists and the network takes over 4s, use the saved copy
+      const fresh = saved
+        ? await Promise.race([network, new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), 4000))])
+        : await network;
       if (fresh.ok) {
         const key = url.pathname;
         await cache.put(key, fresh.clone());
@@ -51,7 +57,6 @@ self.addEventListener("fetch", event => {
       }
       return fresh;
     } catch (e) {
-      const saved = await cache.match(url.pathname, { ignoreSearch: true });
       if (saved) return saved;
       if (req.mode === "navigate") {
         const home = await cache.match("/kids/");
