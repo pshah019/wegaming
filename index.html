@@ -19,6 +19,9 @@
   .brand{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:44px;letter-spacing:.5px;margin:0;line-height:1}
   .brand span{background:linear-gradient(90deg,var(--pink),var(--amber),var(--green),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
   .tag{color:var(--muted);margin:6px 0 18px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .getapp{background:linear-gradient(90deg,var(--pink),var(--amber));color:#2a1200;font-size:16px;padding:12px 18px;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .getapp:hover{filter:brightness(1.08)}
   nav{display:flex;gap:6px;border-bottom:1px solid var(--line)}
   nav button{font:inherit;font-weight:700;background:none;border:0;color:var(--muted);padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer}
   nav button.on{color:var(--text);border-color:var(--amber)}
@@ -57,8 +60,13 @@
 </head>
 <body>
 <header>
-  <h1 class="brand"><span>WeGaming</span></h1>
-  <p class="tag">Little games, built for little hands.</p>
+  <div class="top">
+    <div>
+      <h1 class="brand"><span>WeGaming</span></h1>
+      <p class="tag">Little games, built for little hands.</p>
+    </div>
+    <a class="btn getapp" href="/kids/">📲 Get the Kids App</a>
+  </div>
   <nav><button class="on">Games</button></nav>
 </header>
 
@@ -92,7 +100,7 @@
   </div>
 </dialog>
 
-<footer>Notes and added rows save in this browser. · Kids app: open <b>/kids/</b> in Safari on the iPad → Share → Add to Home Screen.</footer>
+<footer>Notes and added rows save in this browser.</footer>
 
 <script>
 // Ready to Play games come from games.json (the Kids app uses the same list)
