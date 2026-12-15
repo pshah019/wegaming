@@ -949,34 +949,43 @@ function pickSpecies(){
   const pl=p2.length?p2:pool;return pl[Math.random()*pl.length|0];
 }
 function laneBox(lane){const n=st.lanes,top=H*.02,bot=H*.92,lh=(bot-top)/n;return {y:top+lane*lh,h:lh}}
-function makeFish(lane,fromSide){
-  const a=pickSpecies(),box=laneBox(lane);
-  const h=Math.min(box.h*1.12,(W/3.6)*.84)*(.74+a.s*.065),w=h/.84;
+/* lanes of evenly spaced fish: everyone in a lane swims at the same speed, so they never bump */
+function laneGeo(l){const L=st.L[l],box=laneBox(l);L.wmax=Math.min(box.h*1.0/.84,(W/L.n)*.72);L.ring=W+L.wmax;L.gap=L.ring/L.n;L.box=box}
+function slotX(L,k){const v=L.phase+k*L.gap;return ((v%L.ring)+L.ring)%L.ring-L.wmax}
+function makeFish(lane,k){
+  const L=st.L[lane],a=pickSpecies();
+  const w=L.wmax*(.6+a.s*.08),h=w*.84;
   const el=document.createElement('div');el.className='fish';el.style.width=w+'px';
   el.innerHTML=`<span class="flip"><img src="${a.src}" alt=""></span>`;
-  const dir=st.laneDir[lane];
-  const sp=(.16+Math.random()*.14)*(st.goal>7?1:.85)*(1.15-a.s*.06);
-  const x=fromSide?(dir>0?-w:W):Math.random()*Math.max(1,W-w);
-  const f={a,el,w,h,x,y:box.y+(box.h-h)/2,y0:box.y+(box.h-h)/2,dx:dir*sp,ph:Math.random()*6,hooked:false,lane};
+  const y0=L.box.y+(L.box.h-h)/2;
+  const f={a,el,w,h,x:slotX(L,k),y:y0,y0,dx:L.dir*L.sp,ph:Math.random()*6,hooked:false,lane,k};
   el.addEventListener('pointerdown',e=>{e.preventDefault();tapFish(f)});
-  sea.appendChild(el);st.fish.push(f);place(f);return f;
+  sea.appendChild(el);st.fish.push(f);L.slots[k]=f;place(f);return f;
 }
 function place(f){f.el.style.transform=`translate(${f.x}px,${f.y}px)`;const fl=f.el.querySelector('.flip');const sx=f.dx>0?-1:1;fl.style.transform=`scaleX(${sx})`;f.el.style.setProperty('--sx',sx)}
 function fill(){
   st.fish.forEach(f=>f.el.remove());st.fish=[];measure();
-  st.lanes=st.goal>7?5:4;
-  st.laneDir=[];for(let i=0;i<st.lanes;i++)st.laneDir.push(i===0?(Math.random()<.5?1:-1):-st.laneDir[i-1]);
-  for(let l=0;l<st.lanes;l++)makeFish(l,false);
+  st.lanes=5;const per=st.goal>7?4:3;
+  st.L=[];let d=Math.random()<.5?1:-1;
+  for(let l=0;l<st.lanes;l++){st.L.push({dir:d,sp:(.2+Math.random()*.16)*(st.goal>7?1:.85),phase:Math.random()*999,n:per,slots:Array(per).fill(null)});d=-d;laneGeo(l)}
+  st.L.forEach((L,l)=>{for(let k=0;k<L.n;k++)makeFish(l,k)});
 }
 let lt=0;
 function loop(t){
   const dt=Math.min(3,(t-lt)/16.7||1);lt=t;
-  st.fish.forEach(f=>{
-    if(f.hooked)return;
-    f.x+=f.dx*dt;f.ph+=.02*dt;f.y=f.y0+Math.sin(f.ph)*4;
-    if(f.dx<0&&f.x<-f.w)f.x=W;            /* swim off one side, come back on the other */
-    if(f.dx>0&&f.x>W)f.x=-f.w;
-    place(f);
+  if(st.L)st.L.forEach((L,l)=>{
+    L.phase+=L.dir*L.sp*dt;
+    for(let k=0;k<L.n;k++){
+      const f=L.slots[k],tx=slotX(L,k);
+      if(!f){ /* empty spot: a new fish swims in from off screen */
+        if(tx+L.wmax<2||tx>W-1){const nf=makeFish(l,k);nf.x=tx;place(nf)}
+        continue}
+      if(f.hooked)continue;
+      f.ph+=.02*dt;f.y=f.y0+Math.sin(f.ph)*4;
+      if(f.back){let d=tx-f.x;if(Math.abs(d)>L.ring/2){f.x=tx;f.back=false}else{f.x+=d*.08*dt;if(Math.abs(d)<2)f.back=false}}
+      else f.x=tx;
+      place(f);
+    }
   });
   requestAnimationFrame(loop);
 }
@@ -1008,8 +1017,8 @@ function release(silent){
   const c=st.cur;if(!c)return;st.cur=null;clearTimeout(c.fight);
   if(c.turn)$('wheelBtn').removeEventListener('pointerdown',c.turn);
   $('reel').classList.remove('on');hideLine();
-  const f=c.f;f.hooked=false;f.el.classList.remove('wiggle');
-  const y0=f.y;animate(500,k=>{f.y=y0+(f.y0-y0)*k;place(f)});
+  const f=c.f;f.hooked=false;f.back=true;f.el.classList.remove('wiggle');
+  
   if(!silent){sBoop();say(`Bye bye, ${f.a.n}!`)}
   st.busy=false;
 }
@@ -1064,7 +1073,7 @@ function reelIn(f,me){
 function splash(x,y){for(let i=0;i<7;i++){const s=document.createElement('div');s.className='splash';s.textContent='💧';s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',(i-3)*22+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 function landed(f){
   const r=f.el.getBoundingClientRect();splash(r.left+r.width/2,sea.getBoundingClientRect().top);sSplash();
-  hideLine();f.el.remove();st.fish=st.fish.filter(x=>x!==f);
+  hideLine();f.el.remove();st.fish=st.fish.filter(x=>x!==f);if(st.L&&st.L[f.lane]&&st.L[f.lane].slots[f.k]===f)st.L[f.lane].slots[f.k]=null;
   const a=f.a,isNew=!found.has(a.i);found.add(a.i);saveFound();
   st.caught.push(a);st.lastLane=f.lane;
   const [hi,hl]=HOME[a.h];
@@ -1107,9 +1116,8 @@ function afterCatch(){
     if(c.filter(x=>x===mx).length>1){
       if(!st.tieSaid){st.tieSaid=1;say(`The scale is full, but it's a tie! Two groups have the same. Catch one more fish to break the tie!`)}
       else say(`Still a tie! Catch one more!`);
-      makeFish(st.lastLane,true);st.busy=false;return}
+      st.busy=false;return}
     sWin();setTimeout(showChart,700);return}
-  makeFish(st.lastLane,true);
   st.busy=false;
 }
 function drawMini(){
