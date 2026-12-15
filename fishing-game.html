@@ -177,8 +177,8 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #target.pop{animation:pop .6s}
 @keyframes pop{40%{transform:scale(1.12) rotate(-3deg)}}
 #tScale{font-size:40px;line-height:1}
-#tBar{display:flex;gap:3px;flex-wrap:nowrap}
-#tBar i{flex:none;width:clamp(20px,calc((100vw - 530px)/var(--n,10) - 3px),30px)!important;height:clamp(20px,calc((100vw - 530px)/var(--n,10) - 3px),30px)!important;font-size:clamp(11px,calc((100vw - 530px)/var(--n,10)/2),16px)!important}
+#tBar{display:flex;gap:3px;flex-wrap:wrap}
+#tBar i{flex:none;width:var(--bs,30px)!important;height:var(--bs,30px)!important;font-size:calc(var(--bs,30px)*.5)!important}
 #tBar i.plus{width:auto!important;padding:0 5px}
 #tBar i{font-style:normal;width:30px;height:30px;border-radius:9px;border:3px solid var(--ink);background:#eef2f7;color:#8a98a8;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
 #tBar i.on{color:#fff;text-shadow:0 1px 2px #0006}
@@ -309,8 +309,8 @@ h1{font-size:clamp(38px,7vw,64px);line-height:1;margin-bottom:6px;color:#ff7a1a;
   <h1>Fishing Fun!</h1>
   <div class="sub">Catch fish and fill the scale! Heavy fish count more 🎣⚖️</div>
   <div class="row">
-    <button class="big alt" data-n="7"><em>🐠</em><span>Little Pond<small>Fill the scale to 7</small></span></button>
-    <button class="big" data-n="13"><em>🐡</em><span>Big Sea<small>Fill the scale to 13</small></span></button>
+    <button class="big alt" data-n="15"><em>🐠</em><span>Little Pond<small>Fill the scale to 15</small></span></button>
+    <button class="big" data-n="20"><em>🐡</em><span>Big Sea<small>Fill the scale to 20</small></span></button>
   </div>
   <div class="row"><button class="big blue" id="menuBook"><em>📖</em><span>Fish Book<small id="menuCount">0 of 300 fish found</small></span></button></div>
 </div></div>
@@ -965,9 +965,9 @@ function makeFish(lane,k){
 function place(f){f.el.style.transform=`translate(${f.x}px,${f.y}px)`;const fl=f.el.querySelector('.flip');const sx=f.dx>0?-1:1;fl.style.transform=`scaleX(${sx})`;f.el.style.setProperty('--sx',sx)}
 function fill(){
   st.fish.forEach(f=>f.el.remove());st.fish=[];measure();
-  st.lanes=5;const per=st.goal>7?4:3;
+  st.lanes=5;const per=st.goal>15?4:3;
   st.L=[];let d=Math.random()<.5?1:-1;
-  for(let l=0;l<st.lanes;l++){st.L.push({dir:d,sp:(.2+Math.random()*.16)*(st.goal>7?1:.85),phase:Math.random()*999,n:per,slots:Array(per).fill(null)});d=-d;laneGeo(l)}
+  for(let l=0;l<st.lanes;l++){st.L.push({dir:d,sp:(.2+Math.random()*.16)*(st.goal>15?1:.85),phase:Math.random()*999,n:per,slots:Array(per).fill(null)});d=-d;laneGeo(l)}
   st.L.forEach((L,l)=>{for(let k=0;k<L.n;k++)makeFish(l,k)});
 }
 let lt=0;
@@ -1009,7 +1009,9 @@ function drawGoal(pop){
   $('tNum').textContent=t;$('tGoal').textContent=g;
   let h='';for(let i=1;i<=g;i++)h+=`<i class="${i<=t?'on':''}" style="${i<=t?`background:${st.cols[i-1]||'#3ddc97'}`:''}">${i}</i>`;
   if(t>g)h+=`<i class="on plus" style="background:#ffd23f">+${t-g}</i>`;
-  $('tBar').style.setProperty('--n',g+(t>g?1.8:0));$('tBar').innerHTML=h;
+  const cnt=g+(t>g?1.8:0),avail=Math.max(200,innerWidth-530);let rows=1,bs=Math.min(30,avail/cnt-3);
+  if(bs<22){rows=2;bs=Math.min(30,avail/Math.ceil(cnt/2)-3)}
+  const tb=$('tBar');tb.style.setProperty('--bs',bs.toFixed(1)+'px');tb.style.maxWidth=rows>1?(Math.ceil(g/2)*(bs+3)+(t>g?bs*1.4+20:0)+2)+'px':'';tb.innerHTML=h;
   if(pop){$('target').classList.remove('pop');void $('target').offsetWidth;$('target').classList.add('pop')}
 }
 /* hooking: tap another fish to switch, tap open water to let go */
