@@ -131,13 +131,23 @@ function renderReady(){
   document.getElementById("c-ready").textContent = READY.length;
 }
 
+let BUILDING = [];
+function gameRow(g){
+  return el("li", {}, [
+    el("span", { className: "emoji", textContent: g.emoji }),
+    el("a", { className: "name", href: g.file, target: "_blank", rel: "noopener", textContent: g.name }),
+    el("a", { className: "btn play", href: g.file, target: "_blank", rel: "noopener", textContent: "▶ Test" }),
+    el("a", { className: "btn dl", href: g.file, download: g.file, textContent: "⬇ Download" })
+  ]);
+}
 function renderList(id){
   const ul = document.getElementById(id);
   const items = data[id];
-  if (!items.length){
+  const fixed = id === "building" ? BUILDING.map(gameRow) : [];
+  if (!items.length && !fixed.length){
     ul.replaceChildren(el("div", { className: "empty", textContent: "Nothing here yet." }));
   } else {
-    ul.replaceChildren(...items.map((name, i) => {
+    ul.replaceChildren(...fixed, ...items.map((name, i) => {
       const kids = [el("span", { className: "name", textContent: name })];
       if (id === "review"){
         const has = !!(data.notes[name] || "").trim();
@@ -150,7 +160,7 @@ function renderList(id){
       return el("li", {}, kids);
     }));
   }
-  document.getElementById("c-" + id).textContent = items.length;
+  document.getElementById("c-" + id).textContent = items.length + fixed.length;
 }
 
 function confirmRemove(name){ return window.confirm("Remove \"" + name + "\" from this list?"); }
@@ -179,6 +189,7 @@ document.getElementById("notesSave").onclick = () => {
 document.getElementById("notesCancel").onclick = () => dlg.close();
 
 renderList("building"); renderList("review");
+fetch("building.json", { cache: "no-store" }).then(r => r.json()).then(list => { BUILDING = list; renderList("building"); }).catch(() => {});
 fetch("games.json", { cache: "no-store" }).then(r => r.json()).then(list => { READY = list; renderReady(); });
 </script>
 </body>
