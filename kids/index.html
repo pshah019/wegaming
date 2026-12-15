@@ -62,17 +62,29 @@
 const menu = document.getElementById("menu");
 const game = document.getElementById("game");
 
+let readyT=null;
 function play(g){
   const f = document.createElement("iframe");
   f.src = "/" + g.file;
   f.allow = "autoplay; fullscreen";
   game.replaceChildren(f);
   document.body.classList.add("playing");
+  /* games with their own back button say "ready"; older ones keep the house button */
+  document.getElementById("home").style.visibility = "hidden";
+  clearTimeout(readyT);
+  readyT = setTimeout(() => { document.getElementById("home").style.visibility = "visible"; }, 2500);
 }
-document.getElementById("home").onclick = () => {
+function closeGame(){
+  clearTimeout(readyT);
   game.replaceChildren();
   document.body.classList.remove("playing");
-};
+}
+document.getElementById("home").onclick = closeGame;
+window.addEventListener("message", e => {
+  const d = e.data || {};
+  if (d.wegaming === "ready") { clearTimeout(readyT); document.getElementById("home").style.visibility = "hidden"; }
+  if (d.wegaming === "exit") closeGame();
+});
 
 fetch("/games.json").then(r => r.json()).then(list => {
   menu.replaceChildren(...list.map(g => {
