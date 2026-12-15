@@ -3,5 +3,10 @@
     "name": "Fishing Fun",
     "emoji": "🎣",
     "file": "fishing-game.html"
+  },
+  {
+    "name": "World Kitchen",
+    "emoji": "🌍",
+    "file": "world-kitchen.html"
   }
 ]
