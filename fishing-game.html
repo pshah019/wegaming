@@ -140,10 +140,13 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .num.glow{animation:pulse .8s infinite;box-shadow:0 0 18px #fff7a0,0 0 30px #ffd23f}
 @keyframes pulse{50%{scale:1.25}}
 #bar{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:6;display:flex;gap:10px;align-items:center}
-#target{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:999px;padding:6px 18px 6px 8px;border:5px solid var(--sun);box-shadow:0 6px 16px rgba(0,0,0,.25);font-weight:800}
+#target{display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:26px;padding:6px 14px 6px 10px;border:5px solid var(--sun);box-shadow:0 6px 16px rgba(0,0,0,.25);font-weight:800}
 #target.pop{animation:pop .6s}
 @keyframes pop{40%{transform:scale(1.12) rotate(-3deg)}}
-#tNum{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;color:#fff;background:var(--nc,#ff6b6b);border:4px solid #fff;box-shadow:0 0 0 3px var(--ink) inset}
+#tScale{font-size:40px;line-height:1}
+#tBar{display:flex;gap:3px;flex-wrap:wrap;max-width:min(52vw,420px)}
+#tBar i{font-style:normal;width:30px;height:30px;border-radius:9px;border:3px solid var(--ink);background:#eef2f7;color:#8a98a8;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
+#tBar i.on{color:#fff;text-shadow:0 1px 2px #0006}
 #tTxt{display:flex;flex-direction:column;line-height:1}
 #tTxt small{font-size:16px;color:#4a6a85}
 #tTxt b{font-size:30px}
@@ -182,7 +185,7 @@ h1{font-size:clamp(38px,7vw,64px);line-height:1;margin-bottom:6px;color:#ff7a1a;
 #catchHome{font-size:18px;color:#4a6a85}
 #ruler{display:flex;justify-content:center;gap:6px;margin:10px 0 2px;min-height:70px}
 .shell{display:flex;flex-direction:column;align-items:center;animation:popin .35s}
-.shell span{font-size:38px;line-height:1}
+.shell span{font-size:30px;line-height:1;border-radius:12px;padding:4px;border:3px solid #0d2b45}
 .shell b{font-size:22px;color:#ff7a1a}
 @keyframes popin{from{transform:scale(0)}}
 #measureTxt{font-size:22px;font-weight:800;min-height:30px}
@@ -202,7 +205,7 @@ h1{font-size:clamp(38px,7vw,64px);line-height:1;margin-bottom:6px;color:#ff7a1a;
 .splash{position:fixed;z-index:9;pointer-events:none;font-size:34px;animation:spl .9s ease-out forwards}
 @keyframes spl{to{transform:translate(var(--dx),-80px) scale(.4);opacity:0}}
 .fly{position:fixed;z-index:25;pointer-events:none;transition:all .9s cubic-bezier(.5,-.3,.6,1)}
-@media (max-height:560px){#tNum{width:50px;height:50px;font-size:34px}#tTxt b{font-size:24px}}
+@media (max-height:560px){#tTxt b{font-size:24px}#tBar i{width:24px;height:24px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <div id="sky"><div id="sunball"></div></div>
@@ -231,7 +234,7 @@ h1{font-size:clamp(38px,7vw,64px);line-height:1;margin-bottom:6px;color:#ff7a1a;
 </svg>
 <svg id="line"><path id="lineP" d="" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="0"/><g id="hook" style="display:none"><path d="M0 0 v14 q0 10 -9 8 q-7 -2 -4 -9" stroke="#123247" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0 0 v14 q0 10 -9 8 q-7 -2 -4 -9" stroke="#d9dee4" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="0" cy="-12" r="9" fill="#ff4a4a" stroke="#123247" stroke-width="3"/><path d="M-9 -12 h18" stroke="#fff" stroke-width="3"/></g></svg>
 
-<div id="bar"><button id="target" aria-label="Say the number again"><span id="tNum">3</span><span id="tTxt"><small>Catch number</small><b id="tWord">three</b></span></button></div>
+<div id="bar"><button id="target" aria-label="How much more do we need?"><span id="tScale">⚖️</span><span id="tTxt"><small>Fill the scale!</small><b><span id="tNum">0</span> / <span id="tGoal">5</span></b></span><span id="tBar"></span></button></div>
 <div id="tools"><button class="tool" id="helpBtn" aria-label="Help me find it">✨</button><button class="tool" id="bookBtn" aria-label="Fish book">📖</button></div>
 <div id="mini" aria-hidden="true"><span class="ttl">Fish chart</span></div>
 
@@ -253,10 +256,10 @@ h1{font-size:clamp(38px,7vw,64px);line-height:1;margin-bottom:6px;color:#ff7a1a;
 
 <div class="overlay on" id="menu"><div class="card">
   <h1>Fishing Fun!</h1>
-  <div class="sub">Catch the fish with the number you hear 🎣</div>
+  <div class="sub">Catch fish and fill the scale! Heavy fish count more 🎣⚖️</div>
   <div class="row">
-    <button class="big alt" data-n="5"><em>🐠</em><span>Little Pond<small>Numbers 1 to 5 · colorful helpers</small></span></button>
-    <button class="big" data-n="10"><em>🐡</em><span>Big Sea<small>Numbers 1 to 10</small></span></button>
+    <button class="big alt" data-n="5"><em>🐠</em><span>Little Pond<small>Fill the scale to 5</small></span></button>
+    <button class="big" data-n="10"><em>🐡</em><span>Big Sea<small>Fill the scale to 10</small></span></button>
   </div>
   <div class="row"><button class="big blue" id="menuBook"><em>📖</em><span>Fish Book<small id="menuCount">0 of 300 fish found</small></span></button></div>
 </div></div>
@@ -869,46 +872,47 @@ const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a
   for(let i=0;i<14;i++){const b=document.createElement('div');b.className='bub';const s=6+Math.random()*16;b.style.width=b.style.height=s+'px';b.style.left=Math.random()*100+'%';b.style.animationDuration=(7+Math.random()*9)+'s';b.style.animationDelay=(-Math.random()*12)+'s';sea.appendChild(b)}
 })();
 
-/* fish in the water */
+/* fish in the water: one fish per lane, lanes swim different ways, so nobody bumps */
 function pickSpecies(){
   const inSea=new Set(st.fish.map(f=>f.a.i));
   let pool=ART.filter(a=>!inSea.has(a.i)&&!found.has(a.i));
-  if(pool.length<5)pool=ART.filter(a=>!inSea.has(a.i));
-  return pool[Math.random()*pool.length|0];
+  if(pool.length<8)pool=ART.filter(a=>!inSea.has(a.i));
+  /* keep a mix of light and heavy fish in the water */
+  const sizes=st.fish.map(f=>f.a.s);
+  const want=sizes.filter(x=>x<=2).length<2?[1,2]:sizes.filter(x=>x>=4).length<2?[4,5]:[1,2,3,4,5];
+  const p2=pool.filter(a=>want.includes(a.s));
+  const pl=p2.length?p2:pool;return pl[Math.random()*pl.length|0];
 }
-function fishWidth(a){const base=Math.min(W,H*1.6)/(st.max>5?7.2:5.4);return base*(.78+a.s*.13)}
-function makeFish(num,lane,fromSide){
-  const a=pickSpecies(),w=fishWidth(a),h=w*.84;
+function laneBox(lane){const n=st.lanes,top=H*.02,bot=H*.92,lh=(bot-top)/n;return {y:top+lane*lh,h:lh}}
+function makeFish(lane,fromSide){
+  const a=pickSpecies(),box=laneBox(lane);
+  const h=Math.min(box.h*1.12,(W/3.6)*.84)*(.74+a.s*.065),w=h/.84;
   const el=document.createElement('div');el.className='fish';el.style.width=w+'px';
   el.innerHTML=`<span class="flip"><img src="${a.src}" alt=""></span>`;
-  const nb=document.createElement('span');nb.className='num';nb.textContent=num;nb.style.setProperty('--nc',st.max<=5?NCOL[num]:'#ffd23f');
-  const lanes=st.max,top=H*.06,bot=H*.86-h;
-  const y=top+(bot-top)*(lane+.5)/lanes;
-  const sp=(.12+Math.random()*.16)*(st.max>5?1:.85);
-  const dir=Math.random()<.5?-1:1;
+  const dir=st.laneDir[lane];
+  const sp=(.16+Math.random()*.14)*(st.goal>5?1:.85)*(1.15-a.s*.06);
   const x=fromSide?(dir>0?-w:W):Math.random()*Math.max(1,W-w);
-  const f={a,num,el,nb,w,h,x,y,y0:y,dx:dir*sp,ph:Math.random()*6,hooked:false,lane};
+  const f={a,el,w,h,x,y:box.y+(box.h-h)/2,y0:box.y+(box.h-h)/2,dx:dir*sp,ph:Math.random()*6,hooked:false,lane};
   el.addEventListener('pointerdown',e=>{e.preventDefault();tapFish(f)});
-  nb.addEventListener('pointerdown',e=>{e.preventDefault();tapFish(f)});
-  sea.appendChild(el);sea.appendChild(nb);st.fish.push(f);place(f);return f;
+  sea.appendChild(el);st.fish.push(f);place(f);return f;
 }
-function place(f){f.el.style.transform=`translate(${f.x}px,${f.y}px)`;f.nb.style.transform=`translate(${f.x+f.w/2-24}px,${f.y-16}px)`;const fl=f.el.querySelector('.flip');const sx=f.dx>0?-1:1;fl.style.transform=`scaleX(${sx})`;f.el.style.setProperty('--sx',sx)}
+function place(f){f.el.style.transform=`translate(${f.x}px,${f.y}px)`;const fl=f.el.querySelector('.flip');const sx=f.dx>0?-1:1;fl.style.transform=`scaleX(${sx})`;f.el.style.setProperty('--sx',sx)}
 function fill(){
-  st.fish.forEach(f=>{f.el.remove();f.nb.remove()});st.fish=[];measure();
-  const lanes=shuffle([...Array(st.max).keys()]);
-  for(let n=1;n<=st.max;n++)makeFish(n,lanes[n-1],false);
+  st.fish.forEach(f=>f.el.remove());st.fish=[];measure();
+  st.lanes=st.goal>5?5:4;
+  st.laneDir=[];for(let i=0;i<st.lanes;i++)st.laneDir.push(i===0?(Math.random()<.5?1:-1):-st.laneDir[i-1]);
+  for(let l=0;l<st.lanes;l++)makeFish(l,false);
 }
 let lt=0;
 function loop(t){
   const dt=Math.min(3,(t-lt)/16.7||1);lt=t;
   st.fish.forEach(f=>{
     if(f.hooked)return;
-    f.x+=f.dx*dt;f.ph+=.02*dt;f.y=f.y0+Math.sin(f.ph)*6;
-    if(f.x<-f.w*.2&&f.dx<0){f.dx=-f.dx}
-    if(f.x>W-f.w*.8&&f.dx>0){f.dx=-f.dx}
+    f.x+=f.dx*dt;f.ph+=.02*dt;f.y=f.y0+Math.sin(f.ph)*4;
+    if(f.dx<0&&f.x<-f.w)f.x=W;            /* swim off one side, come back on the other */
+    if(f.dx>0&&f.x>W)f.x=-f.w;
     place(f);
   });
-  if(!$('menu').classList.contains('on')&&!st.busy){st.idle+=dt*16.7;if(st.idle>11000){st.idle=0;hint(true)}}
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -925,49 +929,32 @@ function hideLine(){$('lineP').setAttribute('d','');$('hook').style.display='non
 function fishMouth(f){const r=sea.getBoundingClientRect();const left=f.dx>0;return [r.left+f.x+(left?f.w*.85:f.w*.15),r.top+f.y+f.h*.5]}
 function animate(ms,step,done){const t0=performance.now();(function fr(t){const k=Math.min(1,(t-t0)/ms);step(k);if(k<1)requestAnimationFrame(fr);else done&&done()})(t0)}
 
-/* game flow */
-function setTarget(){
-  let n;do{n=1+(Math.random()*st.max|0)}while(n===st.last&&st.max>1);
-  st.target=n;st.last=n;st.miss=0;st.idle=0;
-  $('tNum').textContent=n;$('tWord').textContent=WORDS[n];
-  $('target').style.setProperty('--nc',st.max<=5?NCOL[n]:'#ff7a1a');$('tNum').style.background=st.max<=5?NCOL[n]:'#ff7a1a';
-  $('target').classList.remove('pop');void $('target').offsetWidth;$('target').classList.add('pop');
-  say(`Catch number ${WORDS[n]}!`);
+/* the scale: total weight vs goal */
+function drawGoal(pop){
+  const g=st.goal,t=st.total;
+  $('tNum').textContent=t;$('tGoal').textContent=g;
+  let h='';for(let i=1;i<=g;i++)h+=`<i class="${i<=t?'on':''}" style="${i<=t?`background:${st.cols[i-1]||'#3ddc97'}`:''}">${i}</i>`;
+  if(t>g)h+=`<i class="on" style="background:#ffd23f;width:auto;padding:0 6px">+${t-g}</i>`;
+  $('tBar').innerHTML=h;
+  if(pop){$('target').classList.remove('pop');void $('target').offsetWidth;$('target').classList.add('pop')}
 }
 function tapFish(f){
   actx();
   if(st.busy||f.hooked)return;
-  st.idle=0;
-  if(f.num!==st.target){
-    sBoop();f.el.classList.remove('wiggle');void f.el.offsetWidth;f.el.classList.add('wiggle');
-    st.miss++;say(`That's number ${WORDS[f.num]}. Let's find number ${WORDS[st.target]}!`);
-    if(st.miss>=2)setTimeout(()=>hint(false),1800);
-    return;
-  }
-  st.busy=true;sYay();st.fish.forEach(x=>x.nb.classList.remove('glow'));f.nb.remove();
-  f.hooked=true;
+  st.busy=true;sYay();f.hooked=true;
   const [tx,ty]=tipXY();
-  animate(800,k=>{const [mx,my]=fishMouth(f);drawLine(tx+(mx-tx)*k,ty+(my-ty)*k)},()=>{
-    f.el.classList.add('wiggle');reelIn(f);
-  });
+  animate(800,k=>{const [mx,my]=fishMouth(f);drawLine(tx+(mx-tx)*k,ty+(my-ty)*k)},()=>{f.el.classList.add('wiggle');reelIn(f)});
 }
-function hint(auto){
-  if(st.busy)return;
-  const f=st.fish.find(x=>x.num===st.target);if(!f)return;
-  f.nb.classList.add('glow');sBlip();
-  say(auto?`Number ${WORDS[st.target]} is right here!`:`Here is number ${WORDS[st.target]}! Tap it!`);
-  setTimeout(()=>f.nb.classList.remove('glow'),5000);
-}
+function hint(){if(!st.busy)say(`Tap any fish to catch it! Big fish are heavy. They fill the scale faster, but they need more turns!`)}
 function reelIn(f){
-  const need=1+f.a.s;let done=0,rot=0;
+  const need=f.a.s;let done=0,rot=0;
   $('turns').innerHTML='<i></i>'.repeat(need);
   $('reel').classList.add('on');
-  const heavy=f.a.s>=4;
+  const heavy=need>=4;
   if(!st.explained){st.explained=true;say(`You got one! The reel is a wheel. When you turn the wheel, the line wraps around and pulls the fish up. ${heavy?'This fish is heavy, so it needs lots of turns!':'Tap the wheel to turn it!'}`)}
   else say(heavy?'Wow, a heavy fish! Heavy fish need more turns. Keep turning!':'Turn the wheel!');
   $('reelMsg').textContent=heavy?'Heavy fish! Keep turning!':'Turn the reel!';
-  const sr=sea.getBoundingClientRect(),[tx,ty]=tipXY();
-  const startY=f.y,endY=-f.h*.3-(sr.top-ty)*0;
+  const startY=f.y,endY=-f.h*.3;
   const wb=$('wheelBtn');
   const turn=e=>{
     e.preventDefault();
@@ -986,24 +973,27 @@ function landed(f){
   const r=f.el.getBoundingClientRect();splash(r.left+r.width/2,sea.getBoundingClientRect().top);sSplash();
   hideLine();f.el.remove();st.fish=st.fish.filter(x=>x!==f);
   const a=f.a,isNew=!found.has(a.i);found.add(a.i);saveFound();
-  st.caught.push(a);
+  st.caught.push(a);st.lastLane=f.lane;
   const [hi,hl]=HOME[a.h];
   $('catchHome').textContent=`${hi} ${isNew?'New fish for your book! ':''}`;
   $('catchName').textContent=a.n;$('catchImg').src=a.src;$('ruler').innerHTML='';$('measureTxt').textContent='';$('catchNext').style.display='none';
   $('catch').classList.add('on');sWin();
-  const line=`You caught ${an(a.n)} ${a.n}! ${a.fact||('The '+a.n+' '+hl+'.')}`;
-  say(line,()=>measureFish(f));
+  say(`You caught ${an(a.n)} ${a.n}! ${a.fact||('The '+a.n+' '+hl+'.')}`,()=>weigh(a));
 }
-function measureFish(f){
-  const n=f.a.s;let i=0;
-  say("Let's measure it with shells!",()=>{
+const WCOL=['#ff6b6b','#ff9a2a','#f2c200','#3ccf6a','#1fc4c4','#3a8aff','#6a5ae0','#b04ae0','#ff5ab0','#a8743a','#ff6b6b','#ff9a2a','#f2c200','#3ccf6a'];
+const NW=n=>WORDS[n]||String(n);
+function weigh(a){
+  const n=a.s;let i=0;const col=WCOL[(st.caught.length-1)%WCOL.length];
+  say("Let's weigh it!",()=>{
     const add=()=>{
-      i++;const s=document.createElement('div');s.className='shell';s.innerHTML=`<span>🐚</span><b>${i}</b>`;$('ruler').appendChild(s);tone([440+i*80],'sine',.12,.15,0);
+      i++;const s=document.createElement('div');s.className='shell';s.innerHTML=`<span style="background:${col}">⚖️</span><b>${i}</b>`;$('ruler').appendChild(s);tone([440+i*80],'sine',.12,.15,0);
       if(i<n)setTimeout(add,550);
       else setTimeout(()=>{
-        const g=GROUPS.find(g=>g.sizes.includes(n));
-        $('measureTxt').textContent=`${n} shell${n>1?'s':''} long · a ${g.name} fish`;
-        say(`It is ${WORDS[n]} shell${n>1?'s':''} long! That's a ${g.name} fish. Let's put it on our chart!`,()=>{$('catchNext').style.display='';});
+        const before=st.total;st.total+=n;for(let k=before;k<st.total;k++)st.cols[k]=col;
+        const left=st.goal-st.total;
+        $('measureTxt').textContent=`Weighs ${n} · now we have ${st.total} of ${st.goal}`;
+        const msg=`It weighs ${NW(n)}! ${before?`${NW(before)} and ${NW(n)} makes ${NW(st.total)}! `:''}${left>0?`We need ${NW(st.goal)}. ${left===1?'Just one more!':'Keep fishing!'}`:`We made it past ${NW(st.goal)}! The scale is full!`}`;
+        say(msg,()=>{$('catchNext').style.display='';});
       },350);
     };
     setTimeout(add,250);
@@ -1011,18 +1001,16 @@ function measureFish(f){
 }
 $('catchNext').addEventListener('click',()=>{
   const img=$('catchImg').getBoundingClientRect();const a=st.caught[st.caught.length-1];
-  const g=GROUPS.find(g=>g.sizes.includes(a.s));
   $('catch').classList.remove('on');
   const fly=document.createElement('img');fly.src=a.src;fly.className='fly';Object.assign(fly.style,{left:img.left+'px',top:img.top+'px',width:img.width+'px'});document.body.appendChild(fly);
-  const col=$('mini').querySelector(`[data-g="${g.k}"]`).getBoundingClientRect();
-  requestAnimationFrame(()=>Object.assign(fly.style,{left:col.left+'px',top:(col.top-20)+'px',width:'40px'}));
-  setTimeout(()=>{fly.remove();drawMini();sBlip();afterCatch()},950);
+  const bar=$('tBar').getBoundingClientRect();
+  requestAnimationFrame(()=>Object.assign(fly.style,{left:(bar.left+bar.width/2)+'px',top:bar.top+'px',width:'40px'}));
+  setTimeout(()=>{fly.remove();drawGoal(true);drawMini();sBlip();afterCatch()},950);
 });
 function afterCatch(){
-  if(st.caught.length>=5){showChart();return}
-  const used=new Set(st.fish.map(x=>x.lane));let lane=0;while(used.has(lane))lane++;
-  makeFish(st.target,lane,true);
-  st.busy=false;setTimeout(setTarget,500);
+  if(st.total>=st.goal){sWin();setTimeout(showChart,700);return}
+  makeFish(st.lastLane,true);
+  st.busy=false;
 }
 function drawMini(){
   const m=$('mini');m.querySelectorAll('.col').forEach(c=>c.remove());
@@ -1042,31 +1030,31 @@ function showChart(){
     b.addEventListener('click',()=>{
       if($('chartBtns').style.display!=='none')return;
       if(counts[i].length===max){b.classList.add('yes');sWin();
-        const msg=`Yes! That bar is the tallest! We caught the most ${g.name} fish. A chart helps us see which group has the most!`;
-        say(msg,()=>{});finishChart();
+        say(`Yes! That bar is the tallest! We caught the most ${g.name} fish. A chart helps us see which group has the most!`);finishChart();
       }else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sBoop();say(`That bar is shorter. Which bar goes up the highest?`)}
     });
     bc.appendChild(b);
   });
   $('chartSub').textContent='Tap the tallest bar!';$('chartBtns').style.display='none';$('chartFound').textContent='';
   $('chart').classList.add('on');
-  say("Look at our fish chart! Each fish we caught is stacked in a bar. Tap the tallest bar!");
+  say(`We filled the scale! We caught ${NW(st.caught.length)} fish. Look at our fish chart! Tap the tallest bar!`);
 }
 function finishChart(){
   $('chartSub').textContent='Charts show us which group has the most!';
   $('chartFound').textContent=`📖 You have found ${found.size} of ${TOTAL} fish!`;
   $('chartBtns').style.display='';
 }
-function start(max){
-  actx();st.max=max;st.caught=[];st.busy=false;st.round++;
+function start(goal){
+  actx();st.goal=goal;st.caught=[];st.total=0;st.cols=[];st.busy=false;st.round++;
   $('menu').classList.remove('on');$('chart').classList.remove('on');
-  measure();fill();drawMini();setTimeout(setTarget,400);
+  measure();fill();drawMini();drawGoal(true);
+  setTimeout(()=>say(`Let's fill the scale to ${NW(goal)}! Tap any fish to catch it.`),400);
 }
 document.querySelectorAll('#menu [data-n]').forEach(b=>b.addEventListener('click',()=>start(+b.dataset.n)));
-$('again').addEventListener('click',()=>start(st.max));
-$('toMenu').addEventListener('click',()=>{$('chart').classList.remove('on');st.fish.forEach(f=>{f.el.remove();f.nb.remove()});st.fish=[];hideLine();updateMenu();$('menu').classList.add('on')});
-$('target').addEventListener('click',()=>{if(st.target&&!st.busy)say(`Catch number ${WORDS[st.target]}!`)});
-$('helpBtn').addEventListener('click',()=>hint(false));
+$('again').addEventListener('click',()=>start(st.goal));
+$('toMenu').addEventListener('click',()=>{$('chart').classList.remove('on');st.fish.forEach(f=>f.el.remove());st.fish=[];hideLine();updateMenu();$('menu').classList.add('on')});
+$('target').addEventListener('click',()=>{if(!st.busy)say(st.total?`We have ${NW(st.total)}. We need ${NW(st.goal)}!`:`Let's fill the scale to ${NW(st.goal)}!`)});
+$('helpBtn').addEventListener('click',hint);
 
 /* book */
 function openBook(){
