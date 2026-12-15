@@ -211,6 +211,7 @@ h1{font-size:clamp(38px,7vw,64px);line-height:1;margin-bottom:6px;color:#ff7a1a;
 #turns{display:flex;gap:8px}
 #turns i{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid #fff;font-style:normal;font-weight:800;font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center}
 #turns i.on{background:#3ddc97}
+#turns i.half{background:linear-gradient(90deg,#3ddc97 50%,rgba(255,255,255,.35) 50%)}
 /* catch card */
 #catchImg{width:min(52vw,320px);height:auto;margin:4px auto 0;display:block}
 #catchName{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.05}
@@ -1021,39 +1022,41 @@ function tapFish(f){
 sea.addEventListener('pointerdown',e=>{if(e.target===sea&&st.cur&&!st.landing)release(false)});
 function hint(){if(!st.busy)say(`Tap any fish to catch it! Big fish are heavy. They fill the scale faster, but they need more turns!`)}
 function reelIn(f,me){
-  const need=f.a.s;let done=0,rot=0;
+  const need=f.a.s;let prog=0,rot=0;
   $('turns').innerHTML=[...Array(need)].map((_,i)=>`<i>${i+1}</i>`).join('');
   $('reel').classList.add('on');
-  const heavy=need>=4;
   const tw=`This fish weighs ${NW(need)}, so turn the wheel ${NW(need)} time${need>1?'s':''}!`;
   if(!st.explained){st.explained=true;say(`You got one! The reel is a wheel. Turning it pulls the fish up. Heavy fish need more turns. ${tw}`)}
   else say(tw);
   $('reelMsg').textContent=`Weighs ${need} → turn it ${need} time${need>1?'s':''}!`;
   const startY=f.y,endY=-f.h*.3;
   const wb=$('wheelBtn');
+  const dots=()=>[...$('turns').children].forEach((d,i)=>{const v=Math.max(0,Math.min(1,prog-i));d.classList.toggle('on',v>=1);d.classList.toggle('half',v>0&&v<1)});
+  const moveTo=(ms)=>{const y0=f.y,y1=startY+(endY-startY)*prog/need;animate(ms,k=>{if(st.cur!==me)return;f.y=y0+(y1-y0)*k;f.x+=(W/2-f.w/2-f.x)*.04;place(f);const [mx,my]=fishMouth(f);drawLine(mx,my)})};
   const turn=e=>{
     e.preventDefault();
-    if(st.cur!==me||done>=need)return;
-    done++;rot+=360;$('wheel').style.transform=`rotate(${rot}deg)`;sClick(done);say(NW(done)+'!');
-    $('turns').children[done-1].classList.add('on');
-    $('spool').setAttribute('r',26+done*5);
-    const y0=f.y,y1=startY+(endY-startY)*done/need;
-    animate(420,k=>{if(st.cur!==me)return;f.y=y0+(y1-y0)*k;f.x+=(W/2-f.w/2-f.x)*.04;place(f);const [mx,my]=fishMouth(f);drawLine(mx,my)});
-    if(done>=need){wb.removeEventListener('pointerdown',turn);st.landing=true;setTimeout(()=>{st.cur=null;$('reel').classList.remove('on');landed(f)},600)}
+    if(st.cur!==me||prog>=need)return;
+    prog=Math.min(need,prog+1);rot+=360;$('wheel').style.transform=`rotate(${rot}deg)`;sClick(Math.ceil(prog));
+    $('spool').setAttribute('r',26+prog*5);dots();
+    say(prog%1?(prog<1?'Half!':`${NW(Math.floor(prog))} and a half!`):NW(prog)+'!');
+    moveTo(420);
+    if(prog>=need){wb.removeEventListener('pointerdown',turn);clearTimeout(me.fight);st.landing=true;setTimeout(()=>{st.cur=null;$('reel').classList.remove('on');landed(f)},600)}
   };
   me.turn=turn;
   wb.addEventListener('pointerdown',turn);
-  /* the fish fights back: little tugs down, harder for heavy fish */
+  /* the fish fights back: each tug takes away half a turn */
   const tug=()=>{
-    if(st.cur!==me||done>=need)return;
-    const pull=10+need*7,y0=f.y,y1=Math.min(startY,f.y+pull),x0=f.x;
-    f.el.classList.remove('wiggle');void f.el.offsetWidth;f.el.classList.add('wiggle');
-    tone([140,110],'sawtooth',.06,.12,.06);
-    $('reelMsg').textContent=need>=3?'It\u2019s pulling! Keep turning!':'Wiggle wiggle! Keep turning!';
-    animate(350,k=>{if(st.cur!==me)return;const e=Math.sin(k*Math.PI);f.y=y0+(y1-y0)*Math.min(1,k*1.6);f.x=x0+Math.sin(k*Math.PI*4)*8*need/3;place(f);const [mx,my]=fishMouth(f);drawLine(mx,my+e*4)});
-    me.fight=setTimeout(tug,1300+Math.random()*900);
+    if(st.cur!==me||prog>=need)return;
+    if(prog>0){
+      prog=Math.max(0,prog-.5);dots();rot-=180;$('wheel').style.transform=`rotate(${rot}deg)`;$('spool').setAttribute('r',26+prog*5);
+      f.el.classList.remove('wiggle');void f.el.offsetWidth;f.el.classList.add('wiggle');
+      tone([140,110],'sawtooth',.06,.12,.06);
+      $('reelMsg').textContent='It pulled back half a turn! Keep turning!';
+      const x0=f.x;moveTo(350);animate(350,k=>{if(st.cur!==me)return;f.x=x0+Math.sin(k*Math.PI*4)*8*need/3;place(f)});
+    }
+    me.fight=setTimeout(tug,Math.max(1500,3200-need*300)+Math.random()*800);
   };
-  me.fight=setTimeout(tug,1500);
+  me.fight=setTimeout(tug,2200);
 }
 function splash(x,y){for(let i=0;i<7;i++){const s=document.createElement('div');s.className='splash';s.textContent='💧';s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',(i-3)*22+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 function landed(f){
