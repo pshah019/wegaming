@@ -677,16 +677,15 @@ function tapCountry(c){
 async function chooseCountry(c,quiet){
   const my=++SEQ;sTap();CUR={c};$('countryBtns').style.display='none';
   show('home');$('grid').classList.add('off');$('choices').classList.add('on');$('homeBack').classList.add('on');
-  $('bigLetter').innerHTML=`${c[0]}<span style="font-size:.6em">${c[0].toLowerCase()}</span>`;
-  $('cinfo').style.display='none';$('foodBtns').innerHTML='';
-  if(!quiet)say(`Let's go to ${c[1]}!`);
-  await spinP(c,1500);if(my!==SEQ)return;
-  const L=c[0];const ci=$('cinfo');ci.style.display='flex';
+  const L=c[0];
+  $('bigLetter').innerHTML=`${L}<span style="font-size:.6em">${L.toLowerCase()}</span>`;
+  const ci=$('cinfo');ci.style.display='flex';
   ci.innerHTML=`<div class="nm">${flagSVG(c[6])}<span>${nameHTML(c[1],L)}</span></div><div class="meta">📍 ${c[4]} · 👋 “${c[5]}!”</div>`;
-  const fb=$('foodBtns');
+  const fb=$('foodBtns');fb.innerHTML='';
   const btns=c[7].map(f=>{const b=document.createElement('button');b.className='fbtn';b.innerHTML=`<em>${f[1]}</em><span>${f[0]}</span>`;b.addEventListener('click',()=>{SEQ++;glow(btns,-1);sTap();startCooking(c,f)});fb.appendChild(b);return b});
-  await sayP(`This is ${c[1]}! People there say ${c[5]}! Let's cook!`);if(my!==SEQ)return;
-  for(let i=0;i<btns.length;i++){if(my!==SEQ)return;glow(btns,i);await sayP(c[7][i][0]+'!');await wait(350)}
+  spinTo(c,null,1200);
+  await sayP(`${quiet?'':'This is '}${c[1]}! People there say ${c[5]}!`);if(my!==SEQ)return;
+  for(let i=0;i<btns.length;i++){if(my!==SEQ)return;glow(btns,i);await sayP(c[7][i][0]+'!');await wait(250)}
   if(my!==SEQ)return;glow(btns,-1);say('Which food? Tap it!');
 }
 $('homeBack').addEventListener('click',()=>{try{speechSynthesis.cancel()}catch(e){}homeLetters()});
