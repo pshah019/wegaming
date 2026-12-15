@@ -923,7 +923,7 @@ try{pick();speechSynthesis.onvoiceschanged=pick}catch(e){}
 function say(t,done){
   let fired=false;const fin=()=>{if(!fired){fired=true;done&&done()}};
   if(!window.speechSynthesis){setTimeout(fin,1400);return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=.9;u.pitch=1.25;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,Math.max(2200,t.length*85))}catch(e){setTimeout(fin,1400)}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.rate=.9;u.pitch=1.25;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,Math.max(4500,t.length*120))}catch(e){setTimeout(fin,1400)}
 }
 const an=s=>/^[aeiou]/i.test(s)?'an':'a';
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1121,8 +1121,13 @@ function showChart(){
     b.innerHTML=`<div class="stack">${counts[i].map(a=>`<img src="${a.src}" alt="">`).join('')}</div><div class="blab">${g.lab} ${g.name}</div>`;
     b.addEventListener('click',()=>{
       if($('chartBtns').style.display!=='none')return;
-      if(counts[i].length===max){b.classList.add('yes');sWin();
-        say(`Yes! That bar is the tallest! We caught the most ${g.name} fish. A chart helps us see which group has the most!`);finishChart();
+      if(counts[i].length===max){sWin();
+        const tied=GROUPS.map((x,j)=>j).filter(j=>counts[j].length===max);
+        tied.forEach(j=>bc.children[j].classList.add('yes'));
+        if(tied.length>1){const names=tied.map(j=>GROUPS[j].name);
+          const list=names.length===2?names.join(' and '):names.slice(0,-1).join(', ')+' and '+names[names.length-1];
+          say(`Yes! Look, ${list} are the same height! They ${tied.length>2?"all":"both"} have ${NW(max)}. When bars are the same, it is a tie. They are equal!`);finishChart(true);
+        }else say(`Yes! That bar is the tallest! We caught the most ${g.name} fish. A chart helps us see which group has the most!`),finishChart(false);
       }else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');sBoop();say(`That bar is shorter. Which bar goes up the highest?`)}
     });
     bc.appendChild(b);
@@ -1131,8 +1136,8 @@ function showChart(){
   $('chart').classList.add('on');
   say(`We filled the scale! We caught ${NW(st.caught.length)} fish. Look at our fish chart! Tap the tallest bar!`);
 }
-function finishChart(){
-  $('chartSub').textContent='Charts show us which group has the most!';
+function finishChart(tie){
+  $('chartSub').textContent=tie?'Same height means a tie: they are equal!':'Charts show us which group has the most!';
   $('chartFound').textContent=`📖 You have found ${found.size} of ${TOTAL} fish!`;
   $('chartBtns').style.display='';
 }
