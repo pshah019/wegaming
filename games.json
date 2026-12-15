@@ -10,5 +10,11 @@
     "emoji": "🐠",
     "file": "find-the-animal-v3.html",
     "color": "#5ab0ff"
+  },
+  {
+    "name": "Fishing Fun",
+    "emoji": "🎣",
+    "file": "fishing-game.html",
+    "color": "#3ddc97"
   }
 ]
