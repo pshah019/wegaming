@@ -177,7 +177,7 @@ h1{font-size:clamp(38px,7vw,64px);line-height:1;margin-bottom:6px;color:#ff7a1a;
 #wheelBtn{width:min(34vh,240px);height:min(34vh,240px);border-radius:50%;background:none;padding:0;filter:drop-shadow(0 8px 12px rgba(0,0,0,.3))}
 #wheel{width:100%;height:100%;transition:transform .45s cubic-bezier(.3,1.4,.6,1)}
 #turns{display:flex;gap:8px}
-#turns i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid #fff}
+#turns i{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid #fff;font-style:normal;font-weight:800;font-size:18px;color:#fff;display:flex;align-items:center;justify-content:center}
 #turns i.on{background:#3ddc97}
 /* catch card */
 #catchImg{width:min(52vw,320px);height:auto;margin:4px auto 0;display:block}
@@ -938,35 +938,61 @@ function drawGoal(pop){
   $('tBar').innerHTML=h;
   if(pop){$('target').classList.remove('pop');void $('target').offsetWidth;$('target').classList.add('pop')}
 }
+/* hooking: tap another fish to switch, tap open water to let go */
+function release(silent){
+  const c=st.cur;if(!c)return;st.cur=null;clearTimeout(c.fight);
+  if(c.turn)$('wheelBtn').removeEventListener('pointerdown',c.turn);
+  $('reel').classList.remove('on');hideLine();
+  const f=c.f;f.hooked=false;f.el.classList.remove('wiggle');
+  const y0=f.y;animate(500,k=>{f.y=y0+(f.y0-y0)*k;place(f)});
+  if(!silent){sBoop();say(`Bye bye, ${f.a.n}!`)}
+  st.busy=false;
+}
 function tapFish(f){
   actx();
-  if(st.busy||f.hooked)return;
+  if(st.landing||f.hooked)return;
+  if(st.cur){release(true)}
   st.busy=true;sYay();f.hooked=true;
+  const me={f};st.cur=me;
   const [tx,ty]=tipXY();
-  animate(800,k=>{const [mx,my]=fishMouth(f);drawLine(tx+(mx-tx)*k,ty+(my-ty)*k)},()=>{f.el.classList.add('wiggle');reelIn(f)});
+  animate(800,k=>{if(st.cur!==me)return;const [mx,my]=fishMouth(f);drawLine(tx+(mx-tx)*k,ty+(my-ty)*k)},()=>{if(st.cur!==me)return;f.el.classList.add('wiggle');reelIn(f,me)});
 }
+sea.addEventListener('pointerdown',e=>{if(e.target===sea&&st.cur&&!st.landing)release(false)});
 function hint(){if(!st.busy)say(`Tap any fish to catch it! Big fish are heavy. They fill the scale faster, but they need more turns!`)}
-function reelIn(f){
+function reelIn(f,me){
   const need=f.a.s;let done=0,rot=0;
-  $('turns').innerHTML='<i></i>'.repeat(need);
+  $('turns').innerHTML=[...Array(need)].map((_,i)=>`<i>${i+1}</i>`).join('');
   $('reel').classList.add('on');
   const heavy=need>=4;
-  if(!st.explained){st.explained=true;say(`You got one! The reel is a wheel. When you turn the wheel, the line wraps around and pulls the fish up. ${heavy?'This fish is heavy, so it needs lots of turns!':'Tap the wheel to turn it!'}`)}
-  else say(heavy?'Wow, a heavy fish! Heavy fish need more turns. Keep turning!':'Turn the wheel!');
-  $('reelMsg').textContent=heavy?'Heavy fish! Keep turning!':'Turn the reel!';
+  const tw=`This fish weighs ${NW(need)}, so turn the wheel ${NW(need)} time${need>1?'s':''}!`;
+  if(!st.explained){st.explained=true;say(`You got one! The reel is a wheel. Turning it pulls the fish up. Heavy fish need more turns. ${tw}`)}
+  else say(tw);
+  $('reelMsg').textContent=`Weighs ${need} → turn it ${need} time${need>1?'s':''}!`;
   const startY=f.y,endY=-f.h*.3;
   const wb=$('wheelBtn');
   const turn=e=>{
     e.preventDefault();
-    if(done>=need)return;
-    done++;rot+=360;$('wheel').style.transform=`rotate(${rot}deg)`;sClick(done);
+    if(st.cur!==me||done>=need)return;
+    done++;rot+=360;$('wheel').style.transform=`rotate(${rot}deg)`;sClick(done);say(NW(done)+'!');
     $('turns').children[done-1].classList.add('on');
     $('spool').setAttribute('r',26+done*5);
     const y0=f.y,y1=startY+(endY-startY)*done/need;
-    animate(420,k=>{f.y=y0+(y1-y0)*k;f.x+=(W/2-f.w/2-f.x)*.04;place(f);const [mx,my]=fishMouth(f);drawLine(mx,my)});
-    if(done>=need){wb.removeEventListener('pointerdown',turn);setTimeout(()=>{$('reel').classList.remove('on');landed(f)},600)}
+    animate(420,k=>{if(st.cur!==me)return;f.y=y0+(y1-y0)*k;f.x+=(W/2-f.w/2-f.x)*.04;place(f);const [mx,my]=fishMouth(f);drawLine(mx,my)});
+    if(done>=need){wb.removeEventListener('pointerdown',turn);st.landing=true;setTimeout(()=>{st.cur=null;$('reel').classList.remove('on');landed(f)},600)}
   };
+  me.turn=turn;
   wb.addEventListener('pointerdown',turn);
+  /* the fish fights back: little tugs down, harder for heavy fish */
+  const tug=()=>{
+    if(st.cur!==me||done>=need)return;
+    const pull=10+need*7,y0=f.y,y1=Math.min(startY,f.y+pull),x0=f.x;
+    f.el.classList.remove('wiggle');void f.el.offsetWidth;f.el.classList.add('wiggle');
+    tone([140,110],'sawtooth',.06,.12,.06);
+    $('reelMsg').textContent=need>=3?'It\u2019s pulling! Keep turning!':'Wiggle wiggle! Keep turning!';
+    animate(350,k=>{if(st.cur!==me)return;const e=Math.sin(k*Math.PI);f.y=y0+(y1-y0)*Math.min(1,k*1.6);f.x=x0+Math.sin(k*Math.PI*4)*8*need/3;place(f);const [mx,my]=fishMouth(f);drawLine(mx,my+e*4)});
+    me.fight=setTimeout(tug,1300+Math.random()*900);
+  };
+  me.fight=setTimeout(tug,1500);
 }
 function splash(x,y){for(let i=0;i<7;i++){const s=document.createElement('div');s.className='splash';s.textContent='💧';s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',(i-3)*22+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 function landed(f){
@@ -1008,6 +1034,7 @@ $('catchNext').addEventListener('click',()=>{
   setTimeout(()=>{fly.remove();drawGoal(true);drawMini();sBlip();afterCatch()},950);
 });
 function afterCatch(){
+  st.landing=false;
   if(st.total>=st.goal){sWin();setTimeout(showChart,700);return}
   makeFish(st.lastLane,true);
   st.busy=false;
@@ -1045,7 +1072,7 @@ function finishChart(){
   $('chartBtns').style.display='';
 }
 function start(goal){
-  actx();st.goal=goal;st.caught=[];st.total=0;st.cols=[];st.busy=false;st.round++;
+  actx();st.goal=goal;st.caught=[];st.total=0;st.cols=[];st.busy=false;st.cur=null;st.landing=false;st.round++;
   $('menu').classList.remove('on');$('chart').classList.remove('on');
   measure();fill();drawMini();drawGoal(true);
   setTimeout(()=>say(`Let's fill the scale to ${NW(goal)}! Tap any fish to catch it.`),400);

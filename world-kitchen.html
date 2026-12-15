@@ -210,6 +210,11 @@ h1{font-size:clamp(34px,6.5vw,60px);line-height:1;color:var(--pink);text-shadow:
 @keyframes up{to{transform:translateY(-90px) scale(1.4);opacity:0}}
 .wobble{animation:wob .35s}
 @keyframes wob{30%{transform:scale(1.06,.92)}60%{transform:scale(.95,1.05)}}
+#svg text.plop{animation:plop .5s ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes plop{0%{transform:translateY(-36px) scale(1.2)}60%{transform:translateY(5px) scale(.95)}100%{transform:none}}
+#svg .ring{animation:ring .6s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes ring{from{transform:scale(.3);opacity:.9}to{transform:scale(1.6);opacity:0}}
+.flyer{position:fixed;z-index:50;font-size:48px;pointer-events:none;line-height:1;margin:-24px 0 0 -24px}
 @media (max-height:600px){#strip{display:none}#tray{max-height:26vh}}
 </style></head><body>
 
@@ -777,14 +782,16 @@ function add(){
   const list=K.ing;let n=0;
   const bowl=BOWL_KINDS.has(K.kind)||K.kind==='noodle';
   talk(`Add the ingredients to the ${bowl?'pot':'bowl'}! Tap each one.`);
-  trayButtons(list,(it)=>{n++;K.V.items.push(it.e);sTap();render();
+  render();
+  trayButtons(list,(it,i,b)=>{
     const L=it.w[0].toUpperCase();
     say(MODE==='easy'?it.w:`${it.w}! ${it.w} starts with ${L}.`);
     $('bubble').innerHTML=`${it.e} <b><span style="font-size:1.3em">${L}</span>${it.w.slice(1)}</b>`;
-    if(n>=list.length)timers.push(setTimeout(()=>{setTray('');next()},1500));
+    flyIn(it.e,b,()=>{n++;K.V.items.push(it.e);placeItem(it.e,true);plopFx();
+      if(n>=list.length)timers.push(setTimeout(()=>{setTray('');next()},900));});
   });
 }
-function mix(){tapStep(MODE==='easy'?3:5,`Now <b>mix</b> it! Tap to stir.`,c=>{sTap();K.V.squish++;if(c>=2)K.V.mixed=true},()=>{
+function mix(){render();const nMix=MODE==='easy'?3:5;tapStep(nMix,`Now <b>mix</b> it! Tap to stir.`,c=>{sTap();K.V.squish++;stir(c,nMix)},()=>{
   if(['pizza','flat','bake','dumpling','fry'].includes(K.kind))K.V.form='ball';
   else if(K.kind==='batter'||K.kind==='cake')K.V.form='batter';
   else K.V.form='mixed';
@@ -1014,9 +1021,63 @@ function friendsSVG(n,eaten){
     `<ellipse cx="-19" cy="12" rx="5" ry="3" fill="#ff8fa3" opacity=".8"/><ellipse cx="19" cy="12" rx="5" ry="3" fill="#ff8fa3" opacity=".8"/>`+(happy?emo('❤️',24,-30,20):'')+`</g>`}
   return s;
 }
+/* ---- smooth bowl scene for Add + Mix ---- */
+const BW={cx:200,cy:126};
+function bowlScene(){
+  const svg=$('svg');if(svg.dataset.scene==='bowl'&&K.bowl)return;
+  const pot=BOWL_KINDS.has(K.kind)||K.kind==='noodle';
+  svg.dataset.scene='bowl';
+  svg.innerHTML=`<defs><clipPath id="bclip"><ellipse cx="200" cy="126" rx="116" ry="25"/></clipPath></defs>`+
+   (pot?`<rect x="40" y="116" width="40" height="16" rx="8" fill="#6a7a8a" ${OL}/><rect x="320" y="116" width="40" height="16" rx="8" fill="#6a7a8a" ${OL}/>`:'')+
+   `<ellipse cx="200" cy="126" rx="126" ry="30" fill="${pot?'#8a98a8':'#eef3f9'}" ${OL}/>`+
+   `<g clip-path="url(#bclip)"><ellipse cx="200" cy="126" rx="116" ry="25" fill="${pot?'#9ad8ff':'#f6efe2'}" opacity="${pot?.7:1}"/><ellipse id="bmix" cx="200" cy="126" rx="116" ry="25" fill="${K.V.c}" style="opacity:0;transition:opacity .5s"/></g>`+
+   `<g id="bitems"></g>`+
+   `<path d="M74 126Q82 262 200 262Q318 262 326 126Q314 162 200 160Q86 162 74 126Z" fill="${pot?'#b8c4d2':'#fff'}" ${OL}/>`+
+   (pot?'':`<path d="M104 206Q200 232 296 206" stroke="#5ab0ff" stroke-width="10" fill="none" stroke-linecap="round"/>`)+
+   `<g id="spoon" style="opacity:0;transition:opacity .3s"><rect x="-7" y="-118" width="14" height="108" rx="7" fill="#d8a060" ${OL}/><ellipse cx="0" cy="-4" rx="20" ry="12" fill="#e8b878" ${OL}/></g><g id="bfx"></g>`;
+  K.bowl={items:[],ang:0};
+  K.V.items.forEach(e=>placeItem(e,false));
+}
+function itemPos(o){const a=o.a+K.bowl.ang;return [BW.cx+Math.cos(a)*o.r,BW.cy-6+Math.sin(a)*o.r*.2]}
+function placeItem(e,bounce){
+  const g=$('bitems');if(!g)return;
+  const o={a:Math.random()*Math.PI*2,r:18+Math.random()*78,el:document.createElementNS('http://www.w3.org/2000/svg','text')};
+  o.el.textContent=e;o.el.setAttribute('font-size','34');o.el.setAttribute('text-anchor','middle');o.el.setAttribute('dominant-baseline','central');
+  const [x,y]=itemPos(o);o.el.setAttribute('x',x);o.el.setAttribute('y',y);
+  if(bounce)o.el.classList.add('plop');
+  g.appendChild(o.el);K.bowl.items.push(o);
+}
+function plopFx(){const f=$('bfx');if(!f)return;const r=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+  r.setAttribute('cx',BW.cx);r.setAttribute('cy',BW.cy-4);r.setAttribute('rx',60);r.setAttribute('ry',12);r.setAttribute('fill','none');r.setAttribute('stroke','#fff');r.setAttribute('stroke-width','5');r.classList.add('ring');f.appendChild(r);setTimeout(()=>r.remove(),650);
+  tone([300,180],'sine',.12,.12,.05)}
+function flyIn(e,fromEl,done){
+  const svg=$('svg');if(!svg.dataset.scene)bowlScene();
+  const a=fromEl.getBoundingClientRect(),m=svg.getScreenCTM();
+  const tx=m.a*BW.cx+m.e,ty=m.d*(BW.cy-10)+m.f;
+  const d=document.createElement('div');d.className='flyer';d.textContent=e;d.style.left=(a.left+a.width/2)+'px';d.style.top=(a.top+a.height/3)+'px';document.body.appendChild(d);
+  const dx=tx-(a.left+a.width/2),dy=ty-(a.top+a.height/3);
+  const anim=d.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(${dx*.5}px,${dy*.5-140}px) scale(1.25) rotate(-20deg)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.75) rotate(10deg)`}],{duration:700,easing:'ease-in-out'});
+  anim.onfinish=()=>{d.remove();done&&done()};
+}
+function stir(c,n){
+  if(!K.bowl)bowlScene();
+  const sp=$('spoon'),mixEl=$('bmix');if(!sp)return;sp.style.opacity=1;
+  const a0=K.bowl.ang,t0=performance.now(),ms=650;
+  (function fr(t){const k=Math.min(1,(t-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    K.bowl.ang=a0+e*Math.PI*1.2;
+    K.bowl.items.forEach(o=>{const [x,y]=itemPos(o);o.el.setAttribute('x',x);o.el.setAttribute('y',y)});
+    const sa=K.bowl.ang*1.4;sp.setAttribute('transform',`translate(${BW.cx+Math.cos(sa)*62} ${BW.cy-2+Math.sin(sa)*13}) rotate(${Math.cos(sa)*14})`);
+    if(k<1)requestAnimationFrame(fr)})(t0);
+  const p=c/n;mixEl.style.opacity=Math.min(1,p*1.05);
+  K.bowl.items.forEach(o=>{o.el.style.transition='opacity .5s';o.el.style.opacity=Math.max(0,1-p*1.1)});
+  wobBowl();
+}
+function wobBowl(){const g=$('svg');g.classList.remove('wobble');void g.getBoundingClientRect();g.classList.add('wobble')}
 function render(){
   if(!K)return;const V=K.V,svg=$('svg');let s='';
   const step=K.steps[K.si]||'serve';
+  if((step==='add'||step==='mix')&&!V.plate&&!V.inDev&&K.kind!=='stack'&&V.form!=='ball'){bowlScene();return}
+  svg.dataset.scene='';
   if(V.plate){
     s+=friendsSVG(K.friends,V.eaten);
     s+=`<ellipse cx="200" cy="220" rx="170" ry="60" fill="#fff" ${OL}/><ellipse cx="200" cy="215" rx="130" ry="42" fill="#f2f6fb"/>`;
