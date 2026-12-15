@@ -205,6 +205,21 @@ h1{font-size:clamp(38px,7vw,64px);line-height:1;margin-bottom:6px;color:#ff7a1a;
 .splash{position:fixed;z-index:9;pointer-events:none;font-size:34px;animation:spl .9s ease-out forwards}
 @keyframes spl{to{transform:translate(var(--dx),-80px) scale(.4);opacity:0}}
 .fly{position:fixed;z-index:25;pointer-events:none;transition:all .9s cubic-bezier(.5,-.3,.6,1)}
+#pet{z-index:30}
+#petCard{width:min(860px,96vw);padding:16px 18px}
+#petName{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.05}
+#petFacts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 8px}
+#petFacts span{background:#e8f6ff;border-radius:999px;padding:3px 12px;font-size:16px;font-weight:700;color:#0d2b45}
+#tank{position:relative;width:100%;height:min(46vh,420px);border-radius:24px;overflow:hidden;border:4px solid #0d2b45;background:linear-gradient(180deg,#bfeaff 0,#bfeaff 16%,#3cc0ec 16%,#1789c4 70%,#0b5e96)}
+#tank .sand{position:absolute;left:0;right:0;bottom:0;height:12%;background:linear-gradient(180deg,#ffe2a0,#f2c46c)}
+#tank .wl{position:absolute;left:0;right:0;top:16%;height:4px;background:rgba(255,255,255,.7)}
+#petFish{position:absolute;left:0;top:0;width:30%;max-width:240px;pointer-events:none;filter:drop-shadow(0 6px 6px rgba(0,0,0,.2))}
+#petFish img{width:100%;display:block;transition:transform .25s}
+#petBear{position:absolute;left:2%;top:1%;width:15%;max-width:110px}
+.pellet{position:absolute;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffcf8a,#c8742a);border:2px solid #6a3a10}
+.pring{position:absolute;width:54px;height:54px;border-radius:50%;border:10px solid #ff4a6a;box-shadow:0 0 0 3px #0d2b45 inset,0 0 0 3px #0d2b45;margin:-27px 0 0 -27px}
+.pheart{position:absolute;font-size:32px;pointer-events:none;animation:up 1.1s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px) scale(1.4);opacity:0}}
 @media (max-height:560px){#tTxt b{font-size:24px}#tBar i{width:24px;height:24px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
@@ -282,6 +297,20 @@ h1{font-size:clamp(38px,7vw,64px);line-height:1;margin-bottom:6px;color:#ff7a1a;
     <button class="big alt" id="again"><em>🔁</em><span>Fish again</span></button>
     <button class="big blue" id="chartBook"><em>📖</em><span>Fish Book</span></button>
     <button class="big" id="toMenu"><em>🏠</em><span>Pick a place</span></button>
+  </div>
+</div></div>
+
+<div class="overlay" id="pet"><div class="card" id="petCard">
+  <div id="petName"></div>
+  <div id="petFacts"></div>
+  <div id="tank"><div class="wl"></div><div class="sand"></div>
+    <svg id="petBear" viewBox="0 0 120 110" aria-hidden="true"><rect x="0" y="78" width="120" height="16" rx="6" fill="#a0703a" stroke="#123247" stroke-width="4"/><circle cx="56" cy="44" r="30" fill="#c8874a" stroke="#123247" stroke-width="4"/><circle cx="34" cy="20" r="10" fill="#c8874a" stroke="#123247" stroke-width="4"/><circle cx="78" cy="20" r="10" fill="#c8874a" stroke="#123247" stroke-width="4"/><path d="M28 24 Q56 -4 84 24 Z" fill="#ff4a4a" stroke="#123247" stroke-width="4"/><ellipse cx="56" cy="54" rx="13" ry="10" fill="#f2d2a8" stroke="#123247" stroke-width="3"/><circle cx="45" cy="40" r="4.5" fill="#123247"/><circle cx="67" cy="40" r="4.5" fill="#123247"/><ellipse cx="56" cy="51" rx="4.5" ry="3.5" fill="#123247"/><path d="M50 59q6 5 12 0" stroke="#123247" stroke-width="3" fill="none"/><path d="M40 74 Q56 64 72 74 L76 80 H36 Z" fill="#ff7a1a" stroke="#123247" stroke-width="4"/><circle cx="92" cy="64" r="9" fill="#c8874a" stroke="#123247" stroke-width="4"/></svg>
+    <div id="petFish"><img alt=""></div>
+  </div>
+  <div class="row">
+    <button class="big alt" id="petFeed"><em>🍤</em><span>Feed</span></button>
+    <button class="big blue" id="petRing"><em>⭕</em><span>Toss the ring</span></button>
+    <button class="big" id="petClose"><em>📖</em><span>Back</span></button>
   </div>
 </div></div>
 
@@ -1084,11 +1113,78 @@ $('target').addEventListener('click',()=>{if(!st.busy)say(st.total?`We have ${NW
 $('helpBtn').addEventListener('click',hint);
 
 /* book */
+/* ---- play with one fish ---- */
+const PET={on:false};
+function openPet(a){
+  sBlip();
+  const g=GROUPS.find(g=>g.sizes.includes(a.s));
+  $('petName').textContent=a.n;
+  const facts=[a.fact,`${HOME[a.h][0]} It ${HOME[a.h][1]}.`,`⚖️ It weighs ${a.s}. It is a ${g.name} fish.`].filter(Boolean);
+  $('petFacts').innerHTML=facts.map(f=>`<span>${f}</span>`).join('');
+  $('petFish').querySelector('img').src=a.src;
+  $('pet').classList.add('on');
+  const t=$('tank');
+  Object.assign(PET,{on:true,a,x:t.clientWidth*.5,y:t.clientHeight*.55,tx:null,ty:null,dir:-1,food:[],ring:null,carry:false,busy:false,wander:0});
+  say(`${a.n}! ${facts.map(f=>f.replace(/^[^A-Za-z]+/,'')).join(' ')}`);
+  requestAnimationFrame(petLoop);
+}
+function petMouth(){const f=$('petFish'),w=f.offsetWidth,h=f.offsetHeight;return [PET.x+(PET.dir<0?-w*.42:w*.42),PET.y+h*.02]}
+function petHeart(x,y,e){const h=document.createElement('div');h.className='pheart';h.textContent=e||'❤️';h.style.left=x+'px';h.style.top=y+'px';$('tank').appendChild(h);setTimeout(()=>h.remove(),1200)}
+function petLoop(t){
+  if(!PET.on)return;
+  const tk=$('tank'),W2=tk.clientWidth,H2=tk.clientHeight,f=$('petFish'),fw=f.offsetWidth,fh=f.offsetHeight;
+  const top=H2*.16+fh*.35,bot=H2*.86-fh*.3;
+  /* pick a target */
+  let tx=null,ty=null,sp=1.6;
+  const live=PET.food.filter(p=>!p.gone);
+  const aim=(x,y)=>{const side=x<PET.x?-1:1;return [x-side*fw*.42,Math.max(top,Math.min(bot,y-fh*.02))]};
+  if(live.length){const p=live.sort((a,b)=>Math.hypot(a.x-PET.x,a.y-PET.y)-Math.hypot(b.x-PET.x,b.y-PET.y))[0];[tx,ty]=aim(p.x,p.y);sp=5}
+  else if(PET.ring&&!PET.carry&&!PET.ring.flying){[tx,ty]=aim(PET.ring.x,PET.ring.y);sp=5}
+  else if(PET.carry){tx=W2*.2;ty=top;sp=4.5}
+  else{PET.wander-=1;if(PET.wander<=0||PET.tx==null){PET.tx=fw/2+Math.random()*(W2-fw);PET.ty=top+Math.random()*(bot-top);PET.wander=160+Math.random()*120}tx=PET.tx;ty=PET.ty;sp=1}
+  const dx=tx-PET.x,dy=ty-PET.y,d=Math.hypot(dx,dy);
+  if(d>2){PET.x+=dx/d*Math.min(sp,d);PET.y+=dy/d*Math.min(sp,d);if(Math.abs(dx)>3)PET.dir=dx<0?-1:1}
+  if(live.length||(PET.ring&&!PET.carry)){const o=live[0]||PET.ring;if(o&&Math.abs(o.x-PET.x)>4)PET.dir=o.x<PET.x?-1:1}
+  PET.x=Math.max(fw/2,Math.min(W2-fw/2,PET.x));PET.y=Math.max(top,Math.min(bot,PET.y));
+  const bob=Math.sin(t/300)*4;
+  f.style.transform=`translate(${PET.x-fw/2}px,${PET.y-fh/2+bob}px)`;
+  f.querySelector('img').style.transform=`scaleX(${PET.dir<0?1:-1})`;
+  const [mx,my]=petMouth();
+  /* food falls and gets eaten */
+  PET.food.forEach(p=>{if(p.gone)return;if(p.y<H2*.86-10)p.y+=p.y<H2*.16?2.6:1.5;p.x+=Math.sin(t/400+p.ph)*.3;p.el.style.left=(p.x-8)+'px';p.el.style.top=(p.y-8)+'px';
+    if(Math.hypot(p.x-mx,p.y-my)<Math.max(30,fw*.22)){p.gone=true;p.el.remove();tone([520,380],'square',.06,.08,.06);petHeart(mx,my-20,'😋');PET.eaten++;
+      if(PET.food.every(q=>q.gone)){setTimeout(()=>say(`Yum! The ${PET.a.n} ate ${PET.eaten===1?'it':'all '+(WORDS[PET.eaten]||PET.eaten)}!`),200);PET.busy=false}}});
+  /* ring: sink, fetch, bring back */
+  if(PET.ring){const r=PET.ring;
+    if(!r.flying&&!PET.carry&&r.y<H2*.86-20)r.y+=r.y<H2*.16?3:2.2;
+    if(!r.flying&&!PET.carry&&Math.hypot(r.x-mx,r.y-my)<Math.max(34,fw*.25)){PET.carry=true;sBlip();say('Got it!')}
+    if(PET.carry){r.x=mx;r.y=my;if(Math.hypot(PET.x-W2*.2,PET.y-top)<16){r.el.remove();PET.ring=null;PET.carry=false;PET.busy=false;sWin();petHeart(W2*.1,H2*.12);petHeart(W2*.16,H2*.1,'⭐');say(`The ${PET.a.n} brought the ring back! Thank you!`)}}
+    if(PET.ring){r.el.style.left=r.x+'px';r.el.style.top=r.y+'px'}}
+  requestAnimationFrame(petLoop);
+}
+$('petFeed').addEventListener('click',()=>{
+  if(!PET.on||PET.food.some(p=>!p.gone))return;actx();
+  const tk=$('tank'),W2=tk.clientWidth;PET.eaten=0;
+  say('Feeding time!');
+  for(let i=0;i<4;i++){const el=document.createElement('div');el.className='pellet';tk.appendChild(el);PET.food.push({x:W2*.25+Math.random()*W2*.65,y:-10-i*40,ph:Math.random()*6,el})}
+  sBlip();
+});
+$('petRing').addEventListener('click',()=>{
+  if(!PET.on||PET.ring)return;actx();
+  const tk=$('tank'),W2=tk.clientWidth,H2=tk.clientHeight;
+  const el=document.createElement('div');el.className='pring';tk.appendChild(el);
+  const r={x:W2*.13,y:H2*.08,el,flying:true};PET.ring=r;
+  const x1=W2*(.45+Math.random()*.45),y1=H2*.2,x0=r.x,y0=r.y,t0=performance.now();
+  say('Catch the ring!');tone([600,800],'sine',.1,.15,.08);
+  (function fly(t){const k=Math.min(1,(t-t0)/800);r.x=x0+(x1-x0)*k;r.y=y0+(y1-y0)*k-Math.sin(k*Math.PI)*H2*.18;if(k<1)requestAnimationFrame(fly);else{r.flying=false;tone([300,200],'sine',.1,.12,.05)}})(t0);
+});
+$('petClose').addEventListener('click',()=>{PET.on=false;try{speechSynthesis.cancel()}catch(e){}$('tank').querySelectorAll('.pellet,.pring,.pheart').forEach(e=>e.remove());$('pet').classList.remove('on')});
 function openBook(){
   const g=$('bookGrid');g.innerHTML='';
-  $('bookCount').textContent=`You have found ${found.size} of ${TOTAL} fish! Tap a fish to hear about it.`;
-  ART.forEach(a=>{const d=document.createElement('button');
-    if(found.has(a.i)){d.className='bk';d.innerHTML=`<img src="${a.src}" alt=""><span>${a.n}</span>`;d.onclick=()=>say(`${a.n}! ${a.fact||('The '+a.n+' '+HOME[a.h][1]+'.')}`)}
+  $('bookCount').textContent=`You have found ${found.size} of ${TOTAL} fish! Tap a fish to play with it!`;
+  const order=[...ART.filter(a=>found.has(a.i)),...ART.filter(a=>!found.has(a.i))];
+  order.forEach(a=>{const d=document.createElement('button');
+    if(found.has(a.i)){d.className='bk';d.innerHTML=`<img src="${a.src}" alt=""><span>${a.n}</span>`;d.onclick=()=>openPet(a)}
     else{d.className='bk no';d.textContent='?'}
     g.appendChild(d)});
   $('book').classList.add('on');
