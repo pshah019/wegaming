@@ -177,7 +177,9 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 #target.pop{animation:pop .6s}
 @keyframes pop{40%{transform:scale(1.12) rotate(-3deg)}}
 #tScale{font-size:40px;line-height:1}
-#tBar{display:flex;gap:3px;flex-wrap:wrap;max-width:min(52vw,420px)}
+#tBar{display:flex;gap:3px;flex-wrap:nowrap}
+#tBar i{flex:none;width:clamp(20px,calc((100vw - 530px)/var(--n,10) - 3px),30px)!important;height:clamp(20px,calc((100vw - 530px)/var(--n,10) - 3px),30px)!important;font-size:clamp(11px,calc((100vw - 530px)/var(--n,10)/2),16px)!important}
+#tBar i.plus{width:auto!important;padding:0 5px}
 #tBar i{font-style:normal;width:30px;height:30px;border-radius:9px;border:3px solid var(--ink);background:#eef2f7;color:#8a98a8;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center}
 #tBar i.on{color:#fff;text-shadow:0 1px 2px #0006}
 #tTxt{display:flex;flex-direction:column;line-height:1}
@@ -307,8 +309,8 @@ h1{font-size:clamp(38px,7vw,64px);line-height:1;margin-bottom:6px;color:#ff7a1a;
   <h1>Fishing Fun!</h1>
   <div class="sub">Catch fish and fill the scale! Heavy fish count more 🎣⚖️</div>
   <div class="row">
-    <button class="big alt" data-n="5"><em>🐠</em><span>Little Pond<small>Fill the scale to 5</small></span></button>
-    <button class="big" data-n="10"><em>🐡</em><span>Big Sea<small>Fill the scale to 10</small></span></button>
+    <button class="big alt" data-n="7"><em>🐠</em><span>Little Pond<small>Fill the scale to 7</small></span></button>
+    <button class="big" data-n="13"><em>🐡</em><span>Big Sea<small>Fill the scale to 13</small></span></button>
   </div>
   <div class="row"><button class="big blue" id="menuBook"><em>📖</em><span>Fish Book<small id="menuCount">0 of 300 fish found</small></span></button></div>
 </div></div>
@@ -953,7 +955,7 @@ function makeFish(lane,fromSide){
   const el=document.createElement('div');el.className='fish';el.style.width=w+'px';
   el.innerHTML=`<span class="flip"><img src="${a.src}" alt=""></span>`;
   const dir=st.laneDir[lane];
-  const sp=(.16+Math.random()*.14)*(st.goal>5?1:.85)*(1.15-a.s*.06);
+  const sp=(.16+Math.random()*.14)*(st.goal>7?1:.85)*(1.15-a.s*.06);
   const x=fromSide?(dir>0?-w:W):Math.random()*Math.max(1,W-w);
   const f={a,el,w,h,x,y:box.y+(box.h-h)/2,y0:box.y+(box.h-h)/2,dx:dir*sp,ph:Math.random()*6,hooked:false,lane};
   el.addEventListener('pointerdown',e=>{e.preventDefault();tapFish(f)});
@@ -962,7 +964,7 @@ function makeFish(lane,fromSide){
 function place(f){f.el.style.transform=`translate(${f.x}px,${f.y}px)`;const fl=f.el.querySelector('.flip');const sx=f.dx>0?-1:1;fl.style.transform=`scaleX(${sx})`;f.el.style.setProperty('--sx',sx)}
 function fill(){
   st.fish.forEach(f=>f.el.remove());st.fish=[];measure();
-  st.lanes=st.goal>5?5:4;
+  st.lanes=st.goal>7?5:4;
   st.laneDir=[];for(let i=0;i<st.lanes;i++)st.laneDir.push(i===0?(Math.random()<.5?1:-1):-st.laneDir[i-1]);
   for(let l=0;l<st.lanes;l++)makeFish(l,false);
 }
@@ -997,8 +999,8 @@ function drawGoal(pop){
   const g=st.goal,t=st.total;
   $('tNum').textContent=t;$('tGoal').textContent=g;
   let h='';for(let i=1;i<=g;i++)h+=`<i class="${i<=t?'on':''}" style="${i<=t?`background:${st.cols[i-1]||'#3ddc97'}`:''}">${i}</i>`;
-  if(t>g)h+=`<i class="on" style="background:#ffd23f;width:auto;padding:0 6px">+${t-g}</i>`;
-  $('tBar').innerHTML=h;
+  if(t>g)h+=`<i class="on plus" style="background:#ffd23f">+${t-g}</i>`;
+  $('tBar').style.setProperty('--n',g+(t>g?1.8:0));$('tBar').innerHTML=h;
   if(pop){$('target').classList.remove('pop');void $('target').offsetWidth;$('target').classList.add('pop')}
 }
 /* hooking: tap another fish to switch, tap open water to let go */
@@ -1083,7 +1085,7 @@ function weigh(a){
         const before=st.total;st.total+=n;for(let k=before;k<st.total;k++)st.cols[k]=col;
         const left=st.goal-st.total;
         $('measureTxt').textContent=`Weighs ${n} · now we have ${st.total} of ${st.goal}`;
-        const msg=`It weighs ${NW(n)}! ${before?`${NW(before)} and ${NW(n)} makes ${NW(st.total)}! `:''}${left>0?`We need ${NW(st.goal)}. ${left===1?'Just one more!':'Keep fishing!'}`:`We made it past ${NW(st.goal)}! The scale is full!`}`;
+        const msg=before>=st.goal?`It weighs ${NW(n)}! Let's check the tie!`:`It weighs ${NW(n)}! ${before?`${NW(before)} and ${NW(n)} makes ${NW(st.total)}! `:''}${left>0?`We need ${NW(st.goal)}. ${left===1?'Just one more!':'Keep fishing!'}`:`We made it past ${NW(st.goal)}! The scale is full!`}`;
         say(msg,()=>{$('catchNext').style.display='';});
       },350);
     };
@@ -1100,7 +1102,13 @@ $('catchNext').addEventListener('click',()=>{
 });
 function afterCatch(){
   st.landing=false;
-  if(st.total>=st.goal){sWin();setTimeout(showChart,700);return}
+  if(st.total>=st.goal){
+    const c=GROUPS.map(g=>st.caught.filter(a=>g.sizes.includes(a.s)).length),mx=Math.max(...c);
+    if(c.filter(x=>x===mx).length>1){
+      if(!st.tieSaid){st.tieSaid=1;say(`The scale is full, but it's a tie! Two groups have the same. Catch one more fish to break the tie!`)}
+      else say(`Still a tie! Catch one more!`);
+      makeFish(st.lastLane,true);st.busy=false;return}
+    sWin();setTimeout(showChart,700);return}
   makeFish(st.lastLane,true);
   st.busy=false;
 }
@@ -1142,7 +1150,7 @@ function finishChart(tie){
   $('chartBtns').style.display='';
 }
 function start(goal){
-  actx();st.goal=goal;st.caught=[];st.total=0;st.cols=[];st.busy=false;st.cur=null;st.landing=false;st.round++;
+  actx();st.goal=goal;st.tieSaid=0;st.caught=[];st.total=0;st.cols=[];st.busy=false;st.cur=null;st.landing=false;st.round++;
   $('menu').classList.remove('on');$('chart').classList.remove('on');
   measure();fill();drawMini();drawGoal(true);
   setTimeout(()=>say(`Let's fill the scale to ${NW(goal)}! Tap any fish to catch it.`),400);
