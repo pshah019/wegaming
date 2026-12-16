@@ -157,6 +157,12 @@ h1{position:absolute!important;top:calc(16px + env(safe-area-inset-top));left:80
 #stage{flex:1;min-height:0;width:100%;max-width:980px}
 #paints{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(12px,1.8vw,20px);max-width:900px}
 .paint{width:clamp(58px,8.6vw,84px);aspect-ratio:1;border-radius:50%;border:5px solid var(--ink);box-shadow:0 6px 0 var(--ink),inset 0 9px 0 rgba(255,255,255,.35)}
+#wheel{background:conic-gradient(#ff5a3c,#ffb020,#ffe23e,#4cc95a,#22b8d6,#2f6bf2,#8a4be0,#ff6fb1,#ff5a3c)}
+#wheel.open{background:radial-gradient(circle,#fff 0 34%,transparent 35%),conic-gradient(#ff5a3c,#ffb020,#ffe23e,#4cc95a,#22b8d6,#2f6bf2,#8a4be0,#ff6fb1,#ff5a3c)}
+#bar{display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.4vw,34px)}
+#more{display:none;grid-template-rows:repeat(4,auto);grid-auto-flow:column;gap:clamp(8px,1.2vw,12px);padding:14px;background:#fff;border:5px solid var(--ink);border-radius:28px;box-shadow:0 7px 0 var(--ink)}
+#more.on{display:grid;animation:rise .28s ease-out}@keyframes rise{from{transform:translateY(40px);opacity:0}}
+.paint.hue{width:clamp(32px,min(6.4vw,6.6vh),56px);border-width:4px;box-shadow:inset 0 6px 0 rgba(255,255,255,.3)}.hue.lit{outline-width:5px;outline-offset:1px}
 .big{border:5px solid var(--ink);border-radius:999px;box-shadow:0 7px 0 var(--ink);background:#2fc463;display:grid;place-items:center;width:clamp(150px,20vw,210px);height:clamp(76px,11vh,96px)}
 .big svg{width:56px;height:56px}
 #hud{position:absolute;inset:0;display:none;pointer-events:none}#hud.on{display:block}
@@ -177,8 +183,9 @@ h1{position:absolute!important;top:calc(16px + env(safe-area-inset-top));left:80
 #again svg{width:64%;height:64%}#other{background:#fff!important}#end canvas{width:84%;height:60%}
 #iris{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 200vmax var(--ink);transform:translate(-50%,-50%) scale(400);transition:transform .32s ease-in;pointer-events:none;visibility:hidden}
 button:focus-visible{outline:6px solid #1f7cf2;outline-offset:3px}
-@media(orientation:portrait){#cars{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}}
-@media(max-height:480px){.screen{padding-top:66px}h1{font-size:28px}.big{height:62px}#paints{flex-wrap:nowrap}.paint{width:50px}}
+@media(orientation:portrait){#cars{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}#bar{flex-direction:column}}
+@media(max-width:500px){#more{grid-template-rows:repeat(5,auto);gap:7px;padding:10px}}
+@media(max-height:480px){.screen{padding-top:66px}h1{font-size:28px}.big{height:62px}#paints{flex-wrap:nowrap}.paint{width:50px}#more{grid-template-rows:repeat(2,auto);gap:6px;padding:8px}.screen.on{gap:8px}.paint.hue{width:29px;border-width:3px}}
 </style></head><body>
 <canvas id="world"></canvas>
 <div id="hud"><div id="pips" aria-live="off"></div>
@@ -187,7 +194,7 @@ button:focus-visible{outline:6px solid #1f7cf2;outline-offset:3px}
  <div class="ctl" id="nosw"><button class="pad" id="nos" aria-label="NOS boost"><span id="fill"></span><svg viewBox="0 0 48 48"><g transform="rotate(28 24 24)" stroke="#14233f" stroke-width="2.600" stroke-linejoin="round"><path d="M19 3h10v6H19z" fill="#ffd23e"/><path d="M15 17q0-7 9-8 9 1 9 8v22q0 5-5 5h-8q-5 0-5-5z" fill="#fff"/><path d="M26 17l-7 11h5l-2 10 8-13h-5z" fill="#ff5a36" stroke-width="1.600"/></g></svg></button></div>
 </div>
 <section class="screen" id="s-cars"><h1>Stunt Jump</h1><div id="cars"></div></section>
-<section class="screen" id="s-paint"><canvas id="stage"></canvas><div id="paints"></div><button class="big" id="go" aria-label="Go"><svg viewBox="0 0 48 48"><path d="M12 5 42 24 12 43z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></button></section>
+<section class="screen" id="s-paint"><canvas id="stage"></canvas><div id="more"></div><div id="bar"><div id="paints"></div><button class="big" id="go" aria-label="Go"><svg viewBox="0 0 48 48"><path d="M12 5 42 24 12 43z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg></button></div></section>
 <div id="iris"></div>
 <script>
 {
@@ -224,7 +231,9 @@ const sfx={pick(){tone(520,.12);tone(780,.18,'triangle',.18,.09)},spray(){noise(
  cheer(){noise(1.9,1300,900,.2,0,'bandpass');[523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.18,i*.11))}};
 function set(g,v){if(g)g.gain.setTargetAtTime(v,AC.currentTime,.05)}
 /* ---------- car art: 40 units = 1 metre, y=0 is the road, nose to the right ---------- */
-const COLORS=[['Red','#ee3a2f'],['Orange','#ff8a1f'],['Yellow','#ffd020'],['Green','#35b84b'],['Blue','#1f7cf2'],['Purple','#8a4be0'],['Pink','#ff6fb1'],['Rainbow',null]];
+const COLORS=[['Red','#ee3a2f'],['Orange','#ff8a1f'],['Yellow','#ffd020'],['Green','#35b84b'],['Blue','#1f7cf2'],['Purple','#8a4be0'],['Pink','#ff6fb1']];
+const MORE='Bubble gum ffa3cf,Hot pink ff2e8a,Cherry c4122f,Burgundy 6e1230,Peach ffbf94,Coral ff6f5b,Pumpkin e8590c,Rust 9c3d12,Cream fff0bd,Lemon fff04a,Gold e0a100,Mustard a87d0a,Pistachio d3efa0,Lime a4e01f,Olive 7b8a1c,Army green 4c5a24,Mint a5f0c5,Emerald 06a765,Forest green 14663a,Pine green 0c3f2c,Seafoam 8fe8dc,Turquoise 17c3b2,Teal 0b7f7f,Deep sea 0a4a55,Ice blue c9efff,Sky blue 62c4ff,Ocean blue 0f7fb5,Denim 2f5c8f,Periwinkle a3b1ff,Royal blue 2a45d8,Navy blue 1a2a66,Midnight 10163a,Lavender d4b8ff,Grape 6a1fb0,Plum 7a2a6c,Magenta d61fc4,White f8f8f8,Silver b9c2cf,Chocolate 6b4226,Black 2a2c33'.split(',').map(t=>[t.slice(0,-7),'#'+t.slice(-6)]);
+const MAIN=COLORS.length;COLORS.push(...MORE);
 const shade=(h,k)=>{const n=parseInt(h.slice(1),16),f=c=>Math.round(k<0?c*(1+k):c+(255-c)*k);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
 const CARS=[
  {id:'sports',name:'Sports car',w:[-66,68],r:22,ch:40,top:88,spin:1.05,acc:1},
@@ -234,8 +243,7 @@ const CARS=[
  {id:'ice',name:'Ice cream truck',w:[-62,72],r:22,ch:56,top:166,spin:.9,acc:.98},
  {id:'bug',name:'Bubble car',w:[-50,52],r:23,ch:46,top:108,spin:1.1,acc:1}];
 const P={};const pth=s=>P[s]||(P[s]=new Path2D(s));
-function paintOf(g,c){if(c){const q=g.createLinearGradient(0,-130,0,-10);q.addColorStop(0,shade(c,.32));q.addColorStop(.5,c);q.addColorStop(1,shade(c,-.28));return q}
- const q=g.createLinearGradient(-112,0,112,0);['#ee3a2f','#ff8a1f','#ffd020','#35b84b','#1f9bf2','#8a4be0','#ff6fb1'].forEach((k,i)=>q.addColorStop(i/6,k));return q}
+function paintOf(g,c){const q=g.createLinearGradient(0,-130,0,-10);q.addColorStop(0,shade(c,.32));q.addColorStop(.5,c);q.addColorStop(1,shade(c,-.28));return q}
 function wheel(g,x,r,a,big){g.save();g.translate(x,-r);g.rotate(a);g.fillStyle='#22283a';
  if(big){g.beginPath();for(let i=0;i<28;i++){const q=i/28*TAU,R=i%2?r:r-5;g.lineTo(Math.cos(q)*R,Math.sin(q)*R)}g.closePath();g.fill()}else{g.beginPath();g.arc(0,0,r,0,TAU);g.fill()}
  g.strokeStyle='#4a536b';g.lineWidth=2;g.beginPath();g.arc(0,0,r*.78,0,TAU);g.stroke();
@@ -246,7 +254,7 @@ function pup(g,x,y,s,c,t,wow){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle
  g.fillStyle='#fff';g.beginPath();g.ellipse(2,5,8,6,0,0,TAU);g.fill();g.fillStyle=INK;g.beginPath();g.arc(-3,-3,2.1,0,TAU);g.arc(7,-3,2.1,0,TAU);g.fill();g.beginPath();g.ellipse(3,2,2.6,1.9,0,0,TAU);g.fill();
  if(wow){g.fillStyle='#c22d3a';g.beginPath();g.ellipse(3,8,3.4,4,0,0,TAU);g.fill()}else{g.strokeStyle=INK;g.lineWidth=1.4;g.beginPath();g.arc(3,4.5,3.4,.3,2.8);g.stroke()}g.restore()}
 function helmet(g,x,y,s,c){g.save();g.translate(x,y);g.scale(s,s);g.fillStyle=c;g.beginPath();g.arc(0,-3,14.5,Math.PI,0);g.lineTo(14.5,-4);g.lineTo(-14.5,-4);g.fill();g.fillStyle='#fff';g.fillRect(-3,-17.5,6,13);g.restore()}
-function drawCar(g,car,col,o={}){const a=o.rot||0,wow=o.wow,id=car.id,body=paintOf(g,col),dk=col?shade(col,-.42):'#5a2d86';
+function drawCar(g,car,col,o={}){const a=o.rot||0,wow=o.wow,id=car.id,body=paintOf(g,col),dk=shade(col,-.42);
  const F=(s,f)=>{g.fillStyle=f;g.fill(pth(s))},B=(s,f)=>{g.fillStyle=f;g.fill(pth(s));g.strokeStyle=INK;g.lineWidth=3.5;g.lineJoin='round';g.stroke(pth(s))};
  const glass='#aee4f7',wh=()=>{if(!o.noWheels)car.w.forEach(x=>wheel(g,x,car.r,a,id=='monster'))},arch=()=>{g.fillStyle='#1b2236';car.w.forEach(x=>{g.beginPath();g.arc(x,-car.r,car.r+5,Math.PI,0);g.fill()})};
  const lamps=(x,y,bx,by)=>{g.fillStyle='#fff6b8';g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.ellipse(x,y,5,7,0,0,TAU);g.fill();g.stroke();g.fillStyle=o.rev?'#fff':'#ff3b3b';g.beginPath();g.ellipse(bx,by,4,7,0,0,TAU);g.fill();g.stroke()};
@@ -272,20 +280,23 @@ function drawCar(g,car,col,o={}){const a=o.rot||0,wow=o.wow,id=car.id,body=paint
 }
 /* ---------- menus ---------- */
 let car=CARS[0],colI=0,screen='cars',token=0;
-try{const s=JSON.parse(localStorage.getItem('stunt-jump')||'{}');car=CARS.find(c=>c.id==s.car)||car;colI=COLORS[s.col]?s.col:0}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('stunt-jump')||'{}');car=CARS.find(c=>c.id==s.car)||car;colI=Math.max(0,COLORS.findIndex(c=>c[0]==s.color))}catch(e){}
 let best=0;try{best=+localStorage.getItem('stunt-jump-best')||0}catch(e){}
-const save=()=>{try{localStorage.setItem('stunt-jump',JSON.stringify({car:car.id,col:colI}));localStorage.setItem('stunt-jump-best',best)}catch(e){}};
+const save=()=>{try{localStorage.setItem('stunt-jump',JSON.stringify({car:car.id,color:COLORS[colI][0]}));localStorage.setItem('stunt-jump-best',best)}catch(e){}};
 function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!=w||c.height!=h){c.width=w;c.height=h}return[w,h]}
 CARS.forEach((c,i)=>{const b=document.createElement('button');b.className='card';b.id='car-'+c.id;b.setAttribute('aria-label',c.name);b.innerHTML='<canvas></canvas>';c.btn=b;c.cv=b.firstChild;b.onclick=()=>{audio();sfx.pick();car=c;save();paintScreen()};$('cars').append(b)});
-COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='paint';b.setAttribute('aria-label',c[0]);b.style.background=c[1]||'conic-gradient(#ee3a2f,#ff8a1f,#ffd020,#35b84b,#1f7cf2,#8a4be0,#ff6fb1,#ee3a2f)';c.btn=b;
- b.onclick=()=>{audio();token++;unlit();b.classList.add('lit');oldCol=COLORS[colI][1];wash=0;colI=i;save();sfx.spray();say(c[0]+'!')};$('paints').append(b)});
+COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className=i<MAIN?'paint':'paint hue';b.setAttribute('aria-label',c[0]);b.style.background=c[1];c.btn=b;
+ b.onclick=()=>{audio();token++;unlit();b.classList.add('lit');oldCol=COLORS[colI][1];wash=0;colI=i;save();sfx.spray();say(c[0]+'!')};$(i<MAIN?'paints':'more').append(b)});
+const wheelB=document.createElement('button');wheelB.className='paint';wheelB.id='wheel';wheelB.setAttribute('aria-label','More colors');wheelB.setAttribute('aria-expanded','false');$('paints').append(wheelB);
+function openMore(on){$('more').classList.toggle('on',on);wheelB.classList.toggle('open',on);wheelB.setAttribute('aria-expanded',on)}
+wheelB.onclick=()=>{audio();token++;unlit();sfx.pick();const on=!$('more').classList.contains('on');openMore(on);on?say('Wow, so many colors! Tap one!'):SS&&SS.cancel()};
 let wash=1,oldCol=null;
 const unlit=()=>document.querySelectorAll('.lit').forEach(e=>e.classList.remove('lit'));
 function tour(first,items,after){const my=++token;unlit();let i=-1;const next=()=>{if(my!=token)return;unlit();i++;if(i>=items.length){after&&after();return}items[i][0].classList.add('lit');say(items[i][1],{cut:false,end:()=>setTimeout(next,130),max:1900})};say(first,{end:next,max:2400})}
 function show(s){screen=s;['cars','paint'].forEach(k=>$('s-'+k).classList.toggle('on',k==s));$('hud').classList.toggle('on',s=='drive')}
 function carScreen(){show('cars');release();const go=()=>tour('Pick a car!',CARS.map(c=>[c.btn,c.name]));go();
  if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive))addEventListener('pointerdown',e=>{audio();if(screen=='cars'&&!(e.target.closest&&e.target.closest('button')))go()},{once:true})}
-function paintScreen(){show('paint');wash=1;tour(car.name+'! Pick a color!',COLORS.map(c=>[c.btn,c[0]]),()=>{unlit();$('go').classList.add('lit');say('Press the green button to go!')})}
+function paintScreen(){show('paint');openMore(false);wash=1;tour(car.name+'! Pick a color!',[...COLORS.slice(0,MAIN).map(c=>[c.btn,c[0]]),[wheelB,'More colors!']],()=>{unlit();$('go').classList.add('lit');say('Press the green button to go!')})}
 $('go').onclick=()=>{audio();sfx.pick();token++;unlit();iris(()=>{show('drive');reset();hint()})};
 $('again').onclick=()=>again();$('other').onclick=()=>{SS&&SS.cancel();iris(carScreen)};
 let wiping=false;
