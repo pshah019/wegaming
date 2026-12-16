@@ -8,5 +8,10 @@
     "name": "Block Party",
     "emoji": "🟨",
     "file": "block-party.html"
+  },
+  {
+    "name": "Block Builder",
+    "emoji": "🏰",
+    "file": "block-builder.html"
   }
 ]
