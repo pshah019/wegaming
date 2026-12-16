@@ -23,5 +23,10 @@
     "name": "Story Library",
     "emoji": "📚",
     "file": "story-library.html"
+  },
+  {
+    "name": "Big Trucks",
+    "emoji": "🛻",
+    "file": "big-trucks.html"
   }
 ]
