@@ -18,5 +18,10 @@
     "name": "Hop to 100",
     "emoji": "🐸",
     "file": "hop-to-100.html"
+  },
+  {
+    "name": "Story Library",
+    "emoji": "📚",
+    "file": "story-library.html"
   }
 ]
