@@ -16,5 +16,11 @@
     "emoji": "🎣",
     "file": "fishing-game.html",
     "color": "#3ddc97"
+  },
+  {
+    "name": "Stunt Jump",
+    "emoji": "🏎️",
+    "file": "stunt-jump.html",
+    "color": "#ff7a59"
   }
 ]
