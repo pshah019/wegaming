@@ -28,5 +28,29 @@
     "emoji": "🏰",
     "file": "block-builder.html",
     "color": "#b78cff"
+  },
+  {
+    "name": "Alphabet Buddies",
+    "emoji": "🔤",
+    "file": "alphabet-buddies.html",
+    "color": "#4fc3f7"
+  },
+  {
+    "name": "Hop to 100",
+    "emoji": "🐸",
+    "file": "hop-to-100.html",
+    "color": "#7ed957"
+  },
+  {
+    "name": "Story Library",
+    "emoji": "📚",
+    "file": "story-library.html",
+    "color": "#ff9ecb"
+  },
+  {
+    "name": "Big Trucks",
+    "emoji": "🛻",
+    "file": "big-trucks.html",
+    "color": "#ff6b4a"
   }
 ]

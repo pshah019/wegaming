@@ -8,25 +8,5 @@
     "name": "Block Party",
     "emoji": "🟨",
     "file": "block-party.html"
-  },
-  {
-    "name": "Alphabet Buddies",
-    "emoji": "🔤",
-    "file": "alphabet-buddies.html"
-  },
-  {
-    "name": "Hop to 100",
-    "emoji": "🐸",
-    "file": "hop-to-100.html"
-  },
-  {
-    "name": "Story Library",
-    "emoji": "📚",
-    "file": "story-library.html"
-  },
-  {
-    "name": "Big Trucks",
-    "emoji": "🛻",
-    "file": "big-trucks.html"
   }
 ]
