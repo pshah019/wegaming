@@ -22,5 +22,11 @@
     "emoji": "🏎️",
     "file": "stunt-jump.html",
     "color": "#ff7a59"
+  },
+  {
+    "name": "Block Builder",
+    "emoji": "🏰",
+    "file": "block-builder.html",
+    "color": "#b78cff"
   }
 ]
