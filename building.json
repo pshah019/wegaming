@@ -5,6 +5,11 @@
     "file": "world-kitchen.html"
   },
   {
+    "name": "Stunt Jump",
+    "emoji": "🏎️",
+    "file": "stunt-jump.html"
+  },
+  {
     "name": "Block Party",
     "emoji": "🟨",
     "file": "block-party.html"
