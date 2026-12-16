@@ -3,5 +3,10 @@
     "name": "World Kitchen",
     "emoji": "🌍",
     "file": "world-kitchen.html"
+  },
+  {
+    "name": "Stunt Jump",
+    "emoji": "🏎️",
+    "file": "stunt-jump.html"
   }
 ]
