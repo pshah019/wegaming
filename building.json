@@ -8,5 +8,10 @@
     "name": "Block Party",
     "emoji": "🟨",
     "file": "block-party.html"
+  },
+  {
+    "name": "Story Library 2 (41 books)",
+    "emoji": "📚",
+    "file": "story-library-v2.html"
   }
 ]
