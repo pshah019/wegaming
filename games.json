@@ -82,5 +82,11 @@
     "emoji": "🔢",
     "file": "sudoku.html",
     "color": "#5b6cff"
+  },
+  {
+    "name": "Math Library",
+    "emoji": "🧮",
+    "file": "math-library.html",
+    "color": "#2fa36b"
   }
 ]
