@@ -28,5 +28,10 @@
     "name": "Snake",
     "emoji": "🐍",
     "file": "snake.html"
+  },
+  {
+    "name": "Sudoku",
+    "emoji": "🔢",
+    "file": "sudoku.html"
   }
 ]

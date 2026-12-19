@@ -203,8 +203,8 @@ body{background:radial-gradient(ellipse at 50% 30%,#5d8f38,#3f6726 70%,#2f4f1c)}
 const $=id=>document.getElementById(id);
 const MODES={
   easy:{cols:17,rows:15,tick:140,ai:0,apples:1},
-  medium:{cols:21,rows:19,tick:118,ai:2,apples:3,smart:false},
-  hard:{cols:21,rows:19,tick:92,ai:2,apples:3,smart:true}};
+  medium:{cols:25,rows:21,tick:115,ai:2,apples:3,smart:false},
+  hard:{cols:31,rows:25,tick:92,ai:2,apples:4,smart:true}};
 const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
 const APPLE_SVG='<svg viewBox="0 0 32 32"><path d="M16 9c-6-4-13 0-12 8 1 7 6 12 12 11 6 1 11-4 12-11 1-8-6-12-12-8z" fill="#e7471d"/><path d="M16 9c0-3 1-5 3-6" stroke="#5a3b1a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M18 6c3-3 7-2 8 0-3 2-6 2-8 0z" fill="#5da130"/><ellipse cx="10" cy="15" rx="2.5" ry="4" fill="#fff" opacity=".45"/></svg>';
 const TROPHY_SVG='<svg viewBox="0 0 32 32"><path d="M9 4h14v7a7 7 0 0 1-14 0z" fill="#ffc83d"/><path d="M9 7H4c0 5 3 7 6 7M23 7h5c0 5-3 7-6 7" stroke="#ffc83d" stroke-width="2.5" fill="none"/><path d="M14 18h4v5h-4zM10 24h12v4H10z" fill="#ffc83d"/></svg>';
@@ -243,7 +243,7 @@ function newGame(){
   lastTick=performance.now();acc=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function fit(){
-  if(!M)return;const W=innerWidth-40,H=innerHeight-110;cell=Math.floor(Math.min(W/C,H/R));cell=Math.max(14,Math.min(48,cell));
+  if(!M)return;const W=innerWidth-40,H=innerHeight-110;cell=Math.floor(Math.min(W/C,H/R));cell=Math.max(12,Math.min(48,cell));
   const dpr=Math.min(2,devicePixelRatio||1);cvW=cell*C;cvH=cell*R;cv.width=cvW*dpr;cv.height=cvH*dpr;cv.style.width=cvW+'px';cv.style.height=cvH+'px';x.setTransform(dpr,0,0,dpr,0,0);
 }
 addEventListener('resize',fit);
@@ -347,12 +347,12 @@ function loop(t){
   if(started&&!over&&!paused){acc+=t-lastTick;while(acc>=M.tick){acc-=M.tick;tick();if(over)break}}
   lastTick=t;
   const p=started&&!over?Math.min(1,acc/M.tick):1;
-  draw(p,t,dt);raf=requestAnimationFrame(loop);
+  raf=requestAnimationFrame(loop);try{draw(p,t,dt)}catch(e){console.error(e)}
 }
 function draw(p,t,dt){
   for(let y=0;y<R;y++)for(let xx=0;xx<C;xx++){x.fillStyle=(xx+y)%2?'#a2d149':'#aad751';x.fillRect(xx*cell,y*cell,cell,cell)}
   // apples
-  for(const a of apples){a.t=Math.min(1,a.t+dt*4);const s=(a.t<1?a.t*1.15:1)+Math.sin(t/300+a.x)*.04;drawApple((a.x+.5)*cell,(a.y+.5)*cell,cell*.42*s)}
+  for(const a of apples){a.t=Math.min(1,a.t+dt*4);const s=Math.max(.05,(a.t<1?a.t*1.15:1)+Math.sin(t/300+a.x)*.04*a.t);drawApple((a.x+.5)*cell,(a.y+.5)*cell,cell*.42*s)}
   // snakes (computer snakes first, you on top)
   for(let i=snakes.length-1;i>=0;i--)drawSnake(snakes[i],p,t);
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.l-=dt;if(q.l<=0){parts.splice(i,1);continue}x.globalAlpha=q.l/.6;x.fillStyle=q.c;x.beginPath();x.arc(q.x,q.y,cell*.09,0,7);x.fill()}x.globalAlpha=1;
