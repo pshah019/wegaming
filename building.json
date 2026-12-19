@@ -8,5 +8,25 @@
     "name": "Block Party",
     "emoji": "🟨",
     "file": "block-party.html"
+  },
+  {
+    "name": "Minesweeper",
+    "emoji": "💣",
+    "file": "minesweeper.html"
+  },
+  {
+    "name": "Solitaire",
+    "emoji": "🃏",
+    "file": "solitaire.html"
+  },
+  {
+    "name": "Nebula Pinball",
+    "emoji": "🚀",
+    "file": "pinball.html"
+  },
+  {
+    "name": "Snake",
+    "emoji": "🐍",
+    "file": "snake.html"
   }
 ]
