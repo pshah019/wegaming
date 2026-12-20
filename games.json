@@ -44,8 +44,15 @@
   {
     "name": "Story Library",
     "emoji": "📚",
-    "file": "story-library-v3.html",
-    "color": "#ff9ecb"
+    "file": "story-library-v4.html",
+    "color": "#ff9ecb",
+    "assets": [
+      "books/g1.js",
+      "books/g2.js",
+      "books/g3.js",
+      "books/g4.js",
+      "story-library-v3.html"
+    ]
   },
   {
     "name": "Big Trucks",
@@ -57,19 +64,22 @@
     "name": "Minesweeper",
     "emoji": "💣",
     "file": "minesweeper.html",
-    "color": "#6f8dff"
+    "color": "#6f8dff",
+    "section": "adult"
   },
   {
     "name": "Solitaire",
     "emoji": "🃏",
     "file": "solitaire.html",
-    "color": "#1f8a4c"
+    "color": "#1f8a4c",
+    "section": "adult"
   },
   {
     "name": "Nebula Pinball",
     "emoji": "🚀",
     "file": "pinball.html",
-    "color": "#a35bff"
+    "color": "#a35bff",
+    "section": "adult"
   },
   {
     "name": "Snake",
@@ -81,12 +91,16 @@
     "name": "Sudoku",
     "emoji": "🔢",
     "file": "sudoku.html",
-    "color": "#5b6cff"
+    "color": "#5b6cff",
+    "section": "adult"
   },
   {
     "name": "Math Library",
     "emoji": "🧮",
-    "file": "math-library.html",
-    "color": "#2fa36b"
+    "file": "math-library-v2.html",
+    "color": "#2fa36b",
+    "assets": [
+      "math-regions.js"
+    ]
   }
 ]

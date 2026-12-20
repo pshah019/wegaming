@@ -50,6 +50,15 @@
   form.add{display:flex;gap:8px;margin-top:6px}
   form.add input{flex:1;font:inherit;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 10px}
   form.add button{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+  /* Adult Games folder */
+  li.folder{cursor:pointer;background:linear-gradient(90deg,#2a2f66,#30296a);border-color:#4b4aa0;user-select:none}
+  li.folder:hover{border-color:var(--amber)}
+  li.folder .name{color:var(--text)}
+  li.folder .sub{font-weight:600;font-size:13px;color:var(--muted);margin-left:6px}
+  li.folder .chev{font-size:18px;color:var(--muted);transition:transform .2s}
+  li.folder.open .chev{transform:rotate(90deg)}
+  .folderList{display:none;margin:-2px 0 10px 18px;padding-left:12px;border-left:3px solid #4b4aa0}
+  .folderList.open{display:block}
   dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(520px,92vw)}
   dialog::backdrop{background:rgba(5,8,25,.7)}
   dialog h3{font-family:'Baloo 2',sans-serif;margin:0 0 10px;font-size:22px}
@@ -120,14 +129,32 @@ const el = (tag, props = {}, kids = []) => {
   return n;
 };
 
-function renderReady(){
-  const ul = document.getElementById("ready");
-  ul.replaceChildren(...READY.map(g => el("li", {}, [
+function readyRow(g){
+  return el("li", {}, [
     el("span", { className: "emoji", textContent: g.emoji }),
     el("a", { className: "name", href: g.file, target: "_blank", rel: "noopener", textContent: g.name }),
     el("a", { className: "btn play", href: g.file, target: "_blank", rel: "noopener", textContent: "▶ Play" }),
     el("a", { className: "btn dl", href: g.file, download: g.file, textContent: "⬇ Download" })
-  ])));
+  ]);
+}
+// Grown-up games sit inside an "Adult Games" folder row you open first
+let adultOpen = false;
+function renderReady(){
+  const ul = document.getElementById("ready");
+  const kids = READY.filter(g => g.section !== "adult");
+  const adults = READY.filter(g => g.section === "adult");
+  const rows = kids.map(readyRow);
+  if (adults.length){
+    const folder = el("li", { className: "folder" + (adultOpen ? " open" : ""), title: "Open Adult Games" }, [
+      el("span", { className: "emoji", textContent: "🔒" }),
+      el("span", { className: "name", innerHTML: "Adult Games <span class=\"sub\">" + adults.map(g => g.name).join(" · ") + "</span>" }),
+      el("span", { className: "chev", textContent: "▶" })
+    ]);
+    const list = el("ul", { className: "folderList" + (adultOpen ? " open" : "") }, adults.map(readyRow));
+    folder.onclick = () => { adultOpen = !adultOpen; folder.classList.toggle("open", adultOpen); list.classList.toggle("open", adultOpen); };
+    rows.push(folder, list);
+  }
+  ul.replaceChildren(...rows);
   document.getElementById("c-ready").textContent = READY.length;
 }
 

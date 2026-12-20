@@ -13,7 +13,10 @@ const CORE = [
 async function cacheGames(cache, listResponse) {
   try {
     const games = await listResponse.clone().json();
-    await Promise.all(games.map(g => cache.add("/" + g.file).catch(() => {})));
+    // each game, plus any extra files it loads (book shelves, math data) listed under "assets"
+    const files = [];
+    games.forEach(g => { files.push("/" + g.file); (g.assets || []).forEach(a => files.push("/" + a)); });
+    await Promise.all(files.map(f => cache.add(f).catch(() => {})));
   } catch (e) {}
 }
 
