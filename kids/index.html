@@ -25,7 +25,12 @@
   .tile:active{transform:translateY(6px) scale(.97);box-shadow:0 4px 0 rgba(0,0,0,.25)}
   .tile .pic{font-size:110px;line-height:1.05}
   .tile .label{font-size:26px;font-weight:800}
+  .tile.folder{background:linear-gradient(160deg,#3a3f8f,#26215f) !important;color:#fff;border:4px dashed rgba(255,255,255,.35)}
+  .tile.folder .pic{position:relative}
+  .tile.folder .mini{font-size:15px;font-weight:700;opacity:.8;margin-top:-4px}
+  .tile.back{background:#fff !important;color:#14182f}
   .msg{grid-column:1/-1;text-align:center;font-size:22px;opacity:.8}
+  .head{grid-column:1/-1;text-align:center;font-size:30px;font-weight:800;margin-bottom:-6px}
   #game{position:fixed;inset:0;display:none;background:#000}
   #game iframe{width:100%;height:100%;border:0;display:block}
   #home{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:calc(12px + env(safe-area-inset-left));z-index:10;
@@ -86,18 +91,41 @@ window.addEventListener("message", e => {
   if (d.wegaming === "exit") closeGame();
 });
 
-fetch("/games.json").then(r => r.json()).then(list => {
-  menu.replaceChildren(...list.map(g => {
-    const b = document.createElement("button");
-    b.className = "tile";
-    b.style.background = g.color || "#3ddc97";
-    const pic = document.createElement("div"); pic.className = "pic"; pic.textContent = g.emoji;
-    const label = document.createElement("div"); label.className = "label"; label.textContent = g.name;
-    b.append(pic, label);
-    b.onclick = () => play(g);
-    return b;
-  }));
-}).catch(() => {
+function tile(g){
+  const b = document.createElement("button");
+  b.className = "tile";
+  b.style.background = g.color || "#3ddc97";
+  const pic = document.createElement("div"); pic.className = "pic"; pic.textContent = g.emoji;
+  const label = document.createElement("div"); label.className = "label"; label.textContent = g.name;
+  b.append(pic, label);
+  b.onclick = () => play(g);
+  return b;
+}
+/* Grown-up games live behind one "Adult Games" folder tile */
+let LIST = [];
+function renderMenu(folder){
+  const kids = LIST.filter(g => g.section !== "adult");
+  const adults = LIST.filter(g => g.section === "adult");
+  if (folder === "adult") {
+    const head = document.createElement("div"); head.className = "head"; head.textContent = "🔒 Adult Games";
+    const back = document.createElement("button"); back.className = "tile back";
+    back.innerHTML = '<div class="pic">⬅</div><div class="label">Back</div>';
+    back.onclick = () => renderMenu();
+    menu.replaceChildren(head, back, ...adults.map(tile));
+    menu.scrollTop = 0;
+    return;
+  }
+  const tiles = kids.map(tile);
+  if (adults.length) {
+    const f = document.createElement("button"); f.className = "tile folder";
+    f.innerHTML = '<div class="pic">🔒</div><div class="label">Adult Games</div><div class="mini"></div>';
+    f.querySelector(".mini").textContent = adults.map(g => g.emoji).join(" ");
+    f.onclick = () => renderMenu("adult");
+    tiles.push(f);
+  }
+  menu.replaceChildren(...tiles);
+}
+fetch("/games.json").then(r => r.json()).then(list => { LIST = list; renderMenu(); }).catch(() => {
   menu.innerHTML = '<div class="msg">Open once with internet to get the games 🙂</div>';
 });
 
@@ -146,19 +174,23 @@ async function prepareOffline(){
   if (!("caches" in window) || !navigator.onLine) return;
   try {
     const list = await (await fetch("/games.json", { cache: "no-store" })).json();
-    const urls = ["/kids/", "/kids/manifest.webmanifest", "/kids/apple-touch-icon.png", "/kids/icon-192.png", "/kids/icon-512.png", "/games.json", ...list.map(g => "/" + g.file)];
+    /* games can list extra files they load (book shelves, math data) under "assets" */
+    const extra = [].concat(...list.map(g => (g.assets || []).map(a => "/" + a)));
+    const urls = ["/kids/", "/kids/manifest.webmanifest", "/kids/apple-touch-icon.png", "/kids/icon-192.png", "/kids/icon-512.png", "/games.json", ...list.map(g => "/" + g.file), ...extra];
     const cache = await caches.open(CACHE);
     const results = await Promise.all(urls.map(async u => {
-      const r = await fetch(u, { cache: "no-store" });
-      if (r.ok) { await cache.put(u, r); return true; }
+      try {
+        const r = await fetch(u, { cache: "no-store" });
+        if (r.ok) { await cache.put(u, r); return true; }
+      } catch(e) {}
       return false;
     }));
     if (results.every(Boolean)) {
       let seen = 0;
       try { seen = Number(localStorage.getItem("wegaming-offline-count") || 0); } catch(e) {}
-      if (seen !== list.length) {
+      if (seen !== urls.length) {
         toast("✓ Ready to play without internet");
-        try { localStorage.setItem("wegaming-offline-count", String(list.length)); } catch(e) {}
+        try { localStorage.setItem("wegaming-offline-count", String(urls.length)); } catch(e) {}
       }
     }
   } catch(e) {}
