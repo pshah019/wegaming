@@ -1,106 +1,115 @@
 [
-  {
-    "name": "Tower Builder",
-    "emoji": "🧱",
-    "file": "tower-builder-v4.html",
-    "color": "#ffc24b"
-  },
-  {
-    "name": "Aquarium",
-    "emoji": "🐠",
-    "file": "find-the-animal-v3.html",
-    "color": "#5ab0ff"
-  },
-  {
-    "name": "Fishing Fun",
-    "emoji": "🎣",
-    "file": "fishing-game.html",
-    "color": "#3ddc97"
-  },
-  {
-    "name": "Stunt Jump",
-    "emoji": "🏎️",
-    "file": "stunt-jump.html",
-    "color": "#ff7a59"
-  },
-  {
-    "name": "Block Builder",
-    "emoji": "🏰",
-    "file": "block-builder.html",
-    "color": "#b78cff"
-  },
-  {
-    "name": "Alphabet Buddies",
-    "emoji": "🔤",
-    "file": "alphabet-buddies.html",
-    "color": "#4fc3f7"
-  },
-  {
-    "name": "Hop to 100",
-    "emoji": "🐸",
-    "file": "hop-to-100.html",
-    "color": "#7ed957"
-  },
-  {
-    "name": "Story Library",
-    "emoji": "📚",
-    "file": "story-library-v4.html",
-    "color": "#ff9ecb",
-    "assets": [
-      "books/g1.js",
-      "books/g2.js",
-      "books/g3.js",
-      "books/g4.js",
-      "story-library-v3.html"
-    ]
-  },
-  {
-    "name": "Big Trucks",
-    "emoji": "🛻",
-    "file": "big-trucks.html",
-    "color": "#ff6b4a"
-  },
-  {
-    "name": "Minesweeper",
-    "emoji": "💣",
-    "file": "minesweeper.html",
-    "color": "#6f8dff",
-    "section": "adult"
-  },
-  {
-    "name": "Solitaire",
-    "emoji": "🃏",
-    "file": "solitaire.html",
-    "color": "#1f8a4c",
-    "section": "adult"
-  },
-  {
-    "name": "Nebula Pinball",
-    "emoji": "🚀",
-    "file": "pinball.html",
-    "color": "#a35bff",
-    "section": "adult"
-  },
-  {
-    "name": "Snake",
-    "emoji": "🐍",
-    "file": "snake.html",
-    "color": "#7ed957"
-  },
-  {
-    "name": "Sudoku",
-    "emoji": "🔢",
-    "file": "sudoku.html",
-    "color": "#5b6cff",
-    "section": "adult"
-  },
-  {
-    "name": "Math Library",
-    "emoji": "🧮",
-    "file": "math-library-v2.html",
-    "color": "#2fa36b",
-    "assets": [
-      "math-regions.js"
-    ]
-  }
+ {
+  "name": "Tower Builder",
+  "emoji": "🧱",
+  "file": "tower-builder-v4.html",
+  "color": "#ffc24b"
+ },
+ {
+  "name": "Aquarium",
+  "emoji": "🐠",
+  "file": "find-the-animal-v3.html",
+  "color": "#5ab0ff"
+ },
+ {
+  "name": "Fishing Fun",
+  "emoji": "🎣",
+  "file": "fishing-game.html",
+  "color": "#3ddc97"
+ },
+ {
+  "name": "Stunt Jump",
+  "emoji": "🏎️",
+  "file": "stunt-jump.html",
+  "color": "#ff7a59"
+ },
+ {
+  "name": "Block Builder",
+  "emoji": "🏰",
+  "file": "block-builder.html",
+  "color": "#b78cff"
+ },
+ {
+  "name": "Alphabet Buddies",
+  "emoji": "🔤",
+  "file": "alphabet-buddies.html",
+  "color": "#4fc3f7"
+ },
+ {
+  "name": "Hop to 100",
+  "emoji": "🐸",
+  "file": "hop-to-100.html",
+  "color": "#7ed957"
+ },
+ {
+  "name": "Story Library",
+  "emoji": "📚",
+  "file": "story-library-v4.html",
+  "color": "#ff9ecb",
+  "assets": [
+   "books/g1.js",
+   "books/g2.js",
+   "books/g3.js",
+   "books/g4.js",
+   "books/g5.js",
+   "books/g6.js",
+   "books/g7.js",
+   "books/g8.js",
+   "books/g9.js",
+   "books/g10.js",
+   "books/g11.js",
+   "books/g12.js",
+   "books/col.js",
+   "story-library-v3.html"
+  ]
+ },
+ {
+  "name": "Big Trucks",
+  "emoji": "🛻",
+  "file": "big-trucks.html",
+  "color": "#ff6b4a"
+ },
+ {
+  "name": "Minesweeper",
+  "emoji": "💣",
+  "file": "minesweeper.html",
+  "color": "#6f8dff",
+  "section": "adult"
+ },
+ {
+  "name": "Solitaire",
+  "emoji": "🃏",
+  "file": "solitaire.html",
+  "color": "#1f8a4c",
+  "section": "adult"
+ },
+ {
+  "name": "Nebula Pinball",
+  "emoji": "🚀",
+  "file": "pinball.html",
+  "color": "#a35bff",
+  "section": "adult"
+ },
+ {
+  "name": "Snake",
+  "emoji": "🐍",
+  "file": "snake.html",
+  "color": "#7ed957"
+ },
+ {
+  "name": "Sudoku",
+  "emoji": "🔢",
+  "file": "sudoku.html",
+  "color": "#5b6cff",
+  "section": "adult"
+ },
+ {
+  "name": "Math Library",
+  "emoji": "🧮",
+  "file": "math-library-v2.html",
+  "color": "#2fa36b",
+  "assets": [
+   "math-regions.js"
+  ]
+ }
 ]
