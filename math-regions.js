@@ -912,9 +912,9 @@ window.WGNav = { isHome:() => NAV.scr === "region", goHome:() => window.goBack()
 const FAM = [
  { id:"fin", re:/financ|income|budget|tax|credit|saving|spend|profit|expense|bank|allowance|money sense|wants|needs/, name:"money decisions",
    plain:"Using numbers to make smart choices with money: earning, saving, spending and borrowing.", method:"Real-life stories and simple tables (income − expenses).", mistake:"Mixing up words like deposit and withdrawal, or gross and net.", say:"\"If you had this money, what would you do first? Let's check the math.\"", pre:["addsub"] },
- { id:"money", re:/coin|bill|money|rupee|paise|dollar|cent|change|loonie|junk seller/, name:"counting money",
+ { id:"money", re:/coin|\bbills?\b|money|rupee|paise|dollar|\bcents?\b|making change|change and budget|loonie|junk seller/, name:"counting money",
    plain:"Knowing what each coin or note is worth and adding them up.", method:"Start with the biggest coin and count on (25, 35, 40, 41…).", mistake:"Counting coins instead of their values (3 coins ≠ 3 cents).", say:"\"Which coin is worth the most? Start there and count on.\"", pre:["count","add20"] },
- { id:"time", re:/time|clock|calendar|elapsed|duration|tick|funday/, name:"telling time",
+ { id:"time", re:/\btimes? (to|goes|units)|\btime\b|clock|calendar|elapsed|duration|tick-tick|funday/, name:"telling time",
    plain:"Reading clocks and figuring out how much time passes.", method:"Clock faces and number lines that jump by hours, then minutes.", mistake:"Mixing up the hour hand and the minute hand.", say:"\"Find the short hand first. That's the hour.\"", pre:["count"] },
  { id:"prob", re:/probab|likel|chance/, name:"probability",
    plain:"How likely something is, from impossible to certain, and later as a fraction.", method:"Spinners, dice and bags of marbles; favourable ÷ total.", mistake:"Thinking a coin 'is due' for heads after many tails.", say:"\"How many ways can it happen? How many ways in all?\"", pre:["frac"] },
@@ -930,9 +930,9 @@ const FAM = [
    plain:"Equal parts of a whole: the bottom number is how many parts, the top is how many you have.", method:"Fraction strips, pizza circles and number lines.", mistake:"Thinking 1/8 is bigger than 1/4 because 8 is bigger.", say:"\"If you cut a pizza into more pieces, are the pieces bigger or smaller?\"", pre:["multfacts"] },
  { id:"dec", re:/decimal|tenth|hundredth|thousandth|× and ÷ by 0/, name:"decimals",
    plain:"Another way to write tenths and hundredths, like money.", method:"Place-value charts and money ($0.25 = 25 hundredths).", mistake:"Thinking 0.25 is bigger than 0.3 because 25 > 3.", say:"\"Line up the decimal points. Compare tenths first.\"", pre:["pv","frac"] },
- { id:"div", re:/divi|share|quotient|remainder|tables and shares|can we share/, name:"division",
+ { id:"div", re:/divi|sharing equally|share equally|quotient|remainder|tables and shares|can we share/, name:"division",
    plain:"Splitting into equal groups, or finding how many groups fit.", method:"Partial quotients ('big 7' or 'bus stop') and thinking of the times-table fact.", mistake:"Not knowing the matching multiplication fact, so every step is slow.", say:"\"What times 6 makes 42?\"", pre:["multfacts","addsub"] },
- { id:"multi", re:/2-digit ×|× 1-digit|multi-digit mult|by a 1-digit|by one-digit|2-digit by|3-digit × 2|multiply by 10|multiples of 10|ways to multiply|powers of 10|x10|×10/, name:"multi-digit multiplication",
+ { id:"multi", re:/2-digit ×|× 1-digit|multi-digit mult|multiply by a 1-digit|multiplying by one-digit|2-digit by|3-digit × 2|multiply by 10|multiples of 10|ways to multiply|powers of 10|x10|×10/, name:"multi-digit multiplication",
    plain:"Multiplying bigger numbers by breaking them into tens and ones.", method:"Area model (the 'box method'), partial products, then the standard algorithm.", mistake:"Forgetting the zero when multiplying by tens (4 × 30 = 12).", say:"\"Break it into tens and ones. What's 4 × 30? What's 4 × 7?\"", pre:["multfacts","pv"] },
  { id:"multfacts", re:/multipl|times|array|equal groups|repeated addition|how many times|counting in groups|factor|multiple|prime|be my multiple/, name:"times tables",
    plain:"Multiplication facts up to 10 × 10 (or 12 × 12).", method:"Arrays, skip counting and 'strategy facts' (doubles, ×5 then add one more group).", mistake:"Counting on fingers for every fact, so harder math gets slow and confusing.", say:"\"What fact do you know that's close? 6 × 5 = 30… so 6 × 6 is one more 6.\"", pre:["add20","count"] },
@@ -946,7 +946,7 @@ const FAM = [
    plain:"Adding and subtracting 2- and 3-digit numbers.", method:"Place-value blocks and open number lines first, then the standard algorithm with regrouping ('trading').", mistake:"Subtracting the smaller digit from the bigger one in each column (52 − 38 = 26).", say:"\"Do we have enough ones to take away? If not, trade a ten.\"", pre:["add20","pv"] },
  { id:"add20", re:/within 10|within 20|facts|make 10|make a ten|ways to make|addition|subtraction|add three|three numbers|change in quantity|equal and not/, name:"addition and subtraction facts",
    plain:"Quick facts up to 20, like 8 + 7 and 15 − 9.", method:"Make-a-ten (8 + 7 = 8 + 2 + 5), doubles, number bonds and fact families.", mistake:"Counting every fact one by one instead of using a strategy.", say:"\"How many more does 8 need to make 10?\"", pre:["count"] },
- { id:"pv", re:/place value|tens and ones|hundreds|expanded|forms|compare|order|round|numbers to|number line|thousand|lakh|knowing our|fun with numbers|shift|whole numbers|roman|digit|subitize|see it fast|benchmark/, name:"place value",
+ { id:"pv", re:/place value|tens and ones|hundreds|expanded|forms|compare(?!.*length)|order(?!.*length)|rounding|round to|round off|and round|& round|numbers to|number line|thousand|lakh|knowing our|fun with numbers|shift|whole numbers|roman|digit|subitize|see it fast|benchmark/, name:"place value",
    plain:"What each digit is worth: in 352 the 5 means 50.", method:"Base-ten blocks, place-value charts and expanded form (300 + 50 + 2).", mistake:"Reading 305 as 'thirty-five' or lining digits up wrong.", say:"\"How many hundreds? How many tens? How many ones?\"", pre:["count"] },
  { id:"geo", re:/shape|angle|\blines?\b|\brays?\b|symmetr|solid|3d|2d|polygon|triangle|quadril|circle|slide|flip|turn|transform|views?\b|where to look|geometr|compose|bricks|what is long|footprints|carts|look the same|coordinate|plane|figure|quadrant/, name:"shapes and geometry",
    plain:"Naming shapes and angles and how they move or fit together.", method:"Sorting real objects, folding paper, and protractors for angles.", mistake:"Thinking a turned square isn't a square anymore.", say:"\"Count the sides and corners. Does the name change if we turn it?\"", pre:[] },
@@ -956,6 +956,7 @@ const FAM = [
    plain:"Counting forward and back, and skip counting by 2s, 5s and 10s.", method:"Hundreds charts and number lines.", mistake:"Skipping or repeating numbers when crossing a ten (28, 29, 20).", say:"\"What comes after 29? We go to the next ten.\"", pre:[] }
 ];
 const FAMBY = {}; FAM.forEach(f => FAMBY[f.id] = f);
+function famsOf(c, strict){ const s = (c.title + " " + c.id.replace(/^[a-z]+\d_?/, "")).toLowerCase(); const out = FAM.filter(f => f.re.test(s)); return out.length ? out : strict ? [] : [FAMBY.pv]; }
 function famOf(c){ const s = (c.title + " " + c.id.replace(/^[a-z]+\d_?/, "")).toLowerCase(); for (const f of FAM) if (f.re.test(s)) return f; return FAMBY.pv; }
 /* typical teaching order within a grade, then spread over the school year */
 const ORDER = ["count","pv","add20","addsub","word","money","time","multfacts","pattern","multi","div","frac","fracops","dec","meas","area","geo","data","int","ratio","prob","fin"];
@@ -965,21 +966,43 @@ function yearPlan(g){ const start = REG && REG.id === "gj" ? 5 : REG && REG.id =
   return list.map((x, j) => ({ c:x.c, month:(start + Math.floor(j * len / list.length)) % 12 })); }
 /* kid and teacher words → topics */
 const ALIASES = [
- [/box method|area model|partial product|lattice/, "multi"], [/times table|multiplication fact|times fact|tables|skip count/, "multfacts"],
- [/borrow|regroup|carry|carrying|trading|column/, "addsub"], [/number bond|make a ten|make ten|fact famil|doubles|near double/, "add20"],
- [/long division|bus stop|big 7|partial quotient|remainder/, "div"], [/keep.?change.?flip|kcf|common denominator|lcd|butterfly|mixed number|improper/, "fracops"],
- [/pemdas|bodmas|bedmas|order of operation|parenthes|bracket/, "pattern"], [/pizza|half|halves|quarter|numerator|denominator|fraction/, "frac"],
- [/alligator|greater than|less than|expanded form|place value|base ten|lakh|crore|rounding|round/, "pv"], [/elapsed|o.?clock|clock|calendar|a\.?m|p\.?m/, "time"],
- [/rupee|paise|penny|nickel|dime|quarter coin|loonie|toonie|coins|change/, "money"], [/tally|bar graph|pictograph|line plot|mean|median|mode|average|box plot/, "data"],
- [/perimeter|area|volume|square units|cubic/, "area"], [/protractor|angle|degree|parallel|perpendicular|symmetry|polygon|prism|pyramid|cube/, "geo"],
- [/ruler|inch|centimet|meter|metre|gram|kilogram|litre|liter|ounce|pound|convert/, "meas"], [/tape diagram|bar model|word problem|story problem/, "word"],
- [/negative|integer|below zero|absolute value|quadrant/, "int"], [/ratio|percent|unit rate|proportion|discount|% off/, "ratio"], [/decimal|point|tenths|hundredths/, "dec"],
- [/budget|tax|saving|income|credit|debit|bank/, "fin"], [/likely|probab|chance|spinner|dice/, "prob"], [/equation|variable|unknown|missing number|balance/, "pattern"]
+ [/\b(box method|area model|partial products?|lattice|standard algorithm|multi.?digit multipl)/, ["multi"]],
+ [/\b(times tables?|multiplication facts?|times facts?|tables|skip count\w*|multiply|multiplication|times)\b/, ["multfacts","multi"]],
+ [/\b(borrow\w*|regroup\w*|carry\w*|trading|column add\w*|column subtract\w*|stacking)\b/, ["addsub"]],
+ [/\b(number bonds?|make a ten|make ten|fact famil\w*|doubles|near doubles?|counting on)\b/, ["add20"]],
+ [/\b(long division|bus stop|big 7|partial quotients?|remainders?|divide|division|sharing)\b/, ["div"]],
+ [/\b(keep.?change.?flip|kcf|common denominators?|lcd|butterfly|mixed numbers?|improper)\b/, ["fracops"]],
+ [/\b(pemdas|bodmas|bedmas|order of operations?|parenthes\w*|brackets?)\b/, ["pattern"]],
+ [/\b(pizza|half|halves|numerators?|denominators?|fractions?)\b/, ["frac","fracops"]],
+ [/\b(alligator|greater than|less than|expanded form|place value|base ten|base 10|lakh|crore|rounding|round|round off)\b/, ["pv"]],
+ [/\b(time|telling time|tell time|elapsed|o.?clock|clocks?|calendar|minutes?|hours?|am|pm)\b/, ["time"]],
+ [/\bquarters?\b/, ["money","frac"]],
+ [/\b(money|rupees?|paise|penny|pennies|nickels?|dimes?|coins?|making change|counting coins|loonie|toonie|dollars?|cents?)\b/, ["money"]],
+ [/\b(tally|bar graphs?|pictographs?|picture graphs?|line plots?|mean|median|mode|average|box plots?|graphs?|charts?|data)\b/, ["data"]],
+ [/\b(perimeter|area|volume|square units|cubic)\b/, ["area"]],
+ [/\b(protractor|angles?|degrees|parallel|perpendicular|symmetry|polygons?|prisms?|pyramids?|cubes?|shapes?|triangles?)\b/, ["geo"]],
+ [/\b(ruler|inch\w*|centimet\w*|met(er|re)s?|grams?|kilograms?|lit(re|er)s?|ounces?|pounds?|convert\w*|measur\w*)\b/, ["meas"]],
+ [/\b(tape diagrams?|bar models?|word problems?|story problems?|cubes strategy)\b/, ["word"]],
+ [/\b(negative|integers?|below zero|absolute value|quadrants?)\b/, ["int"]],
+ [/\b(ratios?|percent\w*|unit rates?|proportions?|discounts?)\b|% off/, ["ratio"]],
+ [/\b(decimals?|decimal point|tenths|hundredths)\b/, ["dec"]],
+ [/\b(budgets?|tax\w*|saving\w*|income|credit|debit|banks?|allowance)\b/, ["fin"]],
+ [/\b(likely|probab\w*|chance|spinners?|dice)\b/, ["prob"]],
+ [/\b(equations?|variables?|unknowns?|missing numbers?|balance|algebra)\b/, ["pattern"]],
+ [/\b(patterns?)\b/, ["pattern"]], [/\b(counting|count to|count by)\b/, ["count"]]
 ];
-function search(q){ q = q.toLowerCase().trim(); if (q.length < 2) return []; const fams = new Set(ALIASES.filter(a => a[0].test(q)).map(a => a[1]));
-  const words = q.split(/\s+/).filter(w => w.length > 2); const out = [];
-  GRADES.forEach(g => g.concepts.forEach(c => { const t = (c.title + " " + c.std + " " + c.how).toLowerCase(); let sc = 0;
-    if (t.includes(q)) sc += 3; words.forEach(w => { if (t.includes(w)) sc += 1; }); if (fams.has(famOf(c).id)) sc += 6; if (sc) out.push({ g, c, sc }); }));
+function search(q){ q = q.toLowerCase().trim(); if (q.length < 2) return [];
+  /* the first (most specific) phrase that matches decides the topic families */
+  const hit = ALIASES.find(a => a[0].test(q)); const fams = hit ? hit[1] : [];
+  const STOP = /^(the|and|for|with|how|what|method|model|way|ways|math|problem|problems|kid|kids|help|learning|learn|does|doing|grade|school|homework|strategy|using|telling|tell|how|to|of|in|on|my|is)$/;
+  const words = q.split(/\s+/).filter(w => w.length > 2 && !STOP.test(w));
+  const wre = w => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const out = [];
+  GRADES.forEach(g => g.concepts.forEach(c => { const title = c.title.toLowerCase(); let sc = 0;
+    if (fams.length) { const mine = famsOf(c, true).map(f => f.id); const i = fams.findIndex(f => mine.includes(f));
+      if (i >= 0) sc = 20 - i * 4 + (mine[0] === fams[i] ? 2 : 0) + (title.includes(q) ? 3 : 0) + 3 * words.filter(w => wre(w.replace(/(ing|s)$/, "")).test(title)).length; }
+    else { if (title.includes(q)) sc = 10; else { const n = words.filter(w => wre(w).test(title)).length; if (n && n === words.length) sc = 4 + n; } }
+    if (sc) out.push({ g, c, sc }); }));
   return out.sort((a, b) => b.sc - a.sc || a.g.n - b.g.n).slice(0, 12); }
 /* the signal: Got it / Almost / Stuck */
 function signal(c){ const qs = [1,2,3].map(k => DB.q[c.id + "_" + k]).filter(v => v != null); const best = qs.length ? Math.max(...qs) : null;
