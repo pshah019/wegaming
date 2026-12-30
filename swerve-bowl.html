@@ -552,8 +552,12 @@ $('start').onclick=$('again').onclick=()=>{audio();pop();newGame()};
 $('resume').onclick=()=>{audio();pop();const g=store('game');if(g){G=g;begin()}};
 function toMenu(){audio();pop();state='menu';drag=null;pathNow=null;sweepT=-1;sweepNext=null;conf=[];try{speechSynthesis.cancel()}catch(e){}$('msg').classList.remove('go');$('msg').textContent='';hand.style.opacity=0;pins=HOME.map(([x,z],i)=>newPin(i,x,z));$('top').hidden=$('turn').hidden=$('end').hidden=true;$('menu').hidden=false;cards()}
 $('back').onclick=$('change').onclick=toMenu;
-$('site').hidden=!/vercel\.app$/.test(location.hostname);
-$('site').onclick=e=>{if(document.referrer.startsWith(location.origin)&&history.length>1){e.preventDefault();history.back()}};
+/* inside the WeGaming Kids app the game sits in a frame and talks to it; on the site it links home */
+const inApp=window.parent!==window&&(()=>{try{return parent.location.origin===location.origin&&location.origin!=='null'}catch(e){return false}})();
+$('site').hidden=!inApp&&!/vercel\.app$/.test(location.hostname);
+$('site').onclick=e=>{e.preventDefault();try{speechSynthesis.cancel()}catch(_){}if(inApp)parent.postMessage({wegaming:'exit'},'*');else location.href='/'};
+if(inApp)parent.postMessage({wegaming:'ready'},'*');
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>location.reload(),400)});
 $('volb').onclick=()=>{audio();const v=$('vol');v.hidden=!v.hidden;$('volb').setAttribute('aria-expanded',!v.hidden)};
 addEventListener('pointerdown',e=>{if(!$('vol').hidden&&!e.target.closest('#vol,#volb')){$('vol').hidden=true;$('volb').setAttribute('aria-expanded','false')}},true);
 $('son').checked=snd;$('slev').value=vol*100;
