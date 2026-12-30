@@ -104,6 +104,13 @@
   "section": "adult"
  },
  {
+  "name": "Driftglass",
+  "emoji": "🌊",
+  "file": "driftglass.html",
+  "color": "#38b9b2",
+  "section": "adult"
+ },
+ {
   "name": "Math Library",
   "emoji": "🧮",
   "file": "math-library-v2.html",
