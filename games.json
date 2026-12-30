@@ -76,6 +76,12 @@
   "color": "#e2473f"
  },
  {
+  "name": "Swerve Bowl",
+  "emoji": "🎳",
+  "file": "swerve-bowl.html",
+  "color": "#ff7a2f"
+ },
+ {
   "name": "Minesweeper",
   "emoji": "💣",
   "file": "minesweeper.html",
