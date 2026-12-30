@@ -118,6 +118,13 @@
   "section": "adult"
  },
  {
+  "name": "Subs Runner",
+  "emoji": "🤿",
+  "file": "subs-runner-v2.html",
+  "color": "#ff5c45",
+  "section": "adult"
+ },
+ {
   "name": "Math Library",
   "emoji": "🧮",
   "file": "math-library-v2.html",
