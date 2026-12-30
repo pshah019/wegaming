@@ -125,6 +125,13 @@
   "section": "adult"
  },
  {
+  "name": "Tomb Runner",
+  "emoji": "⚰️",
+  "file": "tomb-runner.html",
+  "color": "#c0702a",
+  "section": "adult"
+ },
+ {
   "name": "Math Library",
   "emoji": "🧮",
   "file": "math-library-v2.html",
