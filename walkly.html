@@ -52,6 +52,13 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--teal);outline-o
 .big svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:560px){#home{padding:8px 74px 10px}#logo{width:34vh;min-width:190px}#menu{gap:8px}#modes canvas{height:52px}#modes button{padding:4px 6px 7px}#modes small{display:none}#kin{padding:3px 8px}.card{padding:10px 24px 14px}.card canvas{height:64px;width:70px}#far{font-size:44px}.big{min-height:50px;margin-top:8px}#end,#pause{padding:8px}}
 @media(max-width:420px){#kin{gap:2px;padding:6px}#kin button,#kin canvas{width:50px}#score{font-size:42px}#modes{gap:8px}}
+/* kids first: Stroll is the big one */
+#modes{align-items:flex-end}
+#modes [data-m=stroll]{flex:2.1;font-size:30px}
+#modes [data-m=stroll] canvas{height:124px}
+#modes button:not([data-m=stroll]){font-size:18px}
+#modes button:not([data-m=stroll]) canvas{height:60px}
+@media(max-height:560px){#modes [data-m=stroll]{font-size:23px}#modes [data-m=stroll] canvas{height:66px}#modes button:not([data-m=stroll]) canvas{height:42px}}
 </style>
 </head>
 <body>

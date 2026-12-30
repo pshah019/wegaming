@@ -70,6 +70,12 @@
   "color": "#ff6b4a"
  },
  {
+  "name": "Walkly",
+  "emoji": "🧺",
+  "file": "walkly.html",
+  "color": "#e2473f"
+ },
+ {
   "name": "Minesweeper",
   "emoji": "💣",
   "file": "minesweeper.html",
