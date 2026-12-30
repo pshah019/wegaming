@@ -111,6 +111,13 @@
   "section": "adult"
  },
  {
+  "name": "Steamkins",
+  "emoji": "🥟",
+  "file": "steamkins.html",
+  "color": "#d8452e",
+  "section": "adult"
+ },
+ {
   "name": "Math Library",
   "emoji": "🧮",
   "file": "math-library-v2.html",
