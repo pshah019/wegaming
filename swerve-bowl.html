@@ -333,9 +333,9 @@ const lampM=(()=>{const g=new Geo();for(const x of[-3.8,-1.9,0,1.9,3.8])for(cons
 const returnM=(()=>{const g=new Geo();g.box(1.12,1.62,0,.34,.15,1.55,'#ff7a2f').box(1.09,1.65,.34,.40,.1,1.6,'#fff3d9').box(1.17,1.57,.4,.42,.2,1.5,'#12363b');return g.done()})();
 
 /* camera */
-let W=1,H=1,dpr=1,VP=I4,vf=.7;const cam={x:0,y:1.25,z:2.6,tx:0,ty:.12,tz:-5.4};
+let maxDpr=2,slowF=0,allF=0,W=1,H=1,dpr=1,VP=I4,vf=.7;const cam={x:0,y:1.25,z:2.6,tx:0,ty:.12,tz:-5.4};
 const mul=(a,b)=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)o.push(a[r]*b[c*4]+a[r+4]*b[c*4+1]+a[r+8]*b[c*4+2]+a[r+12]*b[c*4+3]);return o};
-function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;for(const c of[cv,$('ink')]){c.width=W*dpr;c.height=H*dpr}gl.viewport(0,0,cv.width,cv.height);
+function size(){dpr=Math.min(devicePixelRatio||1,maxDpr);W=innerWidth;H=innerHeight;for(const c of[cv,$('ink')]){c.width=W*dpr;c.height=H*dpr}gl.viewport(0,0,cv.width,cv.height);
  const a=W/H;vf=Math.max(.7,2*Math.atan(Math.tan(.29)/a));vf=Math.min(vf,1.25)}
 addEventListener('resize',size);size();
 function view(){let fx=cam.tx-cam.x,fy=cam.ty-cam.y,fz=cam.tz-cam.z,l=Math.hypot(fx,fy,fz);fx/=l;fy/=l;fz/=l;let sx=-fz,sz=fx,m=Math.hypot(sx,sz);sx/=m;sz/=m;const ux=-sz*fy,uy=sz*fx-sx*fz,uz=sx*fy;
@@ -353,7 +353,7 @@ function setVol(){if(master)master.gain.value=snd?vol*vol*1.6:0;$('waves').style
 function tone(f,t=0,d=.2,g=.2,type='sine',to){if(!AC)return;const o=AC.createOscillator(),a=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);a.gain.setValueAtTime(0,s);a.gain.linearRampToValueAtTime(g,s+.008);a.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(a);a.connect(master);o.start(s);o.stop(s+d+.02)}
 function burst(f,q,d,g,t=0){if(!AC)return;const o=AC.createBufferSource(),b=AC.createBiquadFilter(),a=AC.createGain(),s=AC.currentTime+t;o.buffer=noiseB;b.type='bandpass';b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(g,s);a.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(b);b.connect(a);a.connect(master);o.start(s,Math.random()*1.5);o.stop(s+d)}
 let lastClack=0,clacks=0;
-onHit=(j,p,big)=>{if(!AC)return;const n=AC.currentTime;if(n-lastClack<.012)return;lastClack=n;const g=cl(j*.16,.03,.5);
+onHit=(j,p,big)=>{if(!AC)return;const n=AC.currentTime;if(n-lastClack<.028)return;lastClack=n;const g=cl(j*.16,.03,.5);
  burst(1500+Math.random()*1300,5,.07,g*1.6);tone(620+Math.random()*420,0,.07,g*.35,'triangle');if(big){tone(130,0,.16,.5,'sine',60);burst(500,1,.14,.6)}};
 const chime=a=>a.forEach((f,i)=>{tone(f,i*.09,.42,.16,'triangle');tone(f*2,i*.09,.3,.05)});
 const pop=()=>tone(520,0,.09,.14,'triangle',820);
@@ -363,7 +363,7 @@ function say(t){if(!snd||!vol)return;try{speechSynthesis.cancel();const u=new Sp
 
 /* ---------- game state ---------- */
 let players=store('players')||[{name:'',kid:false,ball:0},{name:'',kid:true,ball:5}],len=store('len')||5;
-let G=null,state='menu',pins=HOME.map(([x,z],i)=>newPin(i,x,z)),ball=newBall(.108,6.8),shot=null,tR=0,tHit=0,hold=0,sweepT=-1,sweepNext=null,standing=10,bump=0,idle=0,trail=[],conf=[],acc=0,pathNow=null,taught={},slow=0,lastSpeed=0,ballTex={},gutterSaid=false;
+let G=null,state='menu',pins=HOME.map(([x,z],i)=>newPin(i,x,z)),ball=newBall(.108,6.8),shot=null,tR=0,tHit=0,hold=0,sweepT=-1,sweepNext=null,standing=10,bump=0,idle=0,trail=[],conf=[],pathNow=null,taught={},lastSpeed=0,ballTex={},gutterSaid=false;
 let rot=[1,0,0,0,1,0,0,0,1];
 const nameOf=(p,i)=>p.name||BALLS[p.ball].n;
 const P=()=>G.players[G.cur];
@@ -375,7 +375,7 @@ function readyBall(x=0){const k=P().kid;ball=newBall(k?.125:.108,k?8:6.8);ball.x
 function newGame(){G={n:len,cur:0,f:0,stand:null,players:players.map(p=>({...p,frames:[[]]}))};taught={};begin()}
 function begin(){$('menu').hidden=$('end').hidden=true;$('top').hidden=false;conf=[];sweepT=-1;pins=HOME.map(([x,z],i)=>newPin(i,x,z));if(G.stand)G.stand.forEach((s,i)=>pins[i].on=s);standing=pins.filter(p=>p.on).length;bump=P().kid?1:0;startTurn(true)}
 function save(){store('game',G)}
-function startTurn(fresh){state='aim';readyBall();board();
+function startTurn(fresh){if(allF>60&&slowF/allF>.3&&dpr>1.01){maxDpr=Math.max(1,dpr-.35);size()}slowF=allF=0;state='aim';readyBall();board();
  const p=P(),nm=nameOf(p,G.cur),first=!P().frames[G.f].length;
  const t=$('turn');t.hidden=false;t.querySelector('img').src=icon(p.ball,p.kid);t.querySelector('b').textContent=nm+(first?"'s turn":', again!');
  t.querySelector('span').textContent=p.kid?'Slide the ball, then swipe up':'Slide to aim. Swipe a curve and the ball follows it';
@@ -388,7 +388,7 @@ function sheet(p,n,cur){const t=totals(p.frames,n);return Array.from({length:n},
 function msg(t,s=''){const m=$('msg');m.classList.remove('go');void m.offsetWidth;m.innerHTML=esc(t)+(s?`<small>${esc(s)}</small>`:'');m.classList.add('go')}
 
 /* ---------- throwing ---------- */
-function throwBall(sh,v){if(state!=='aim'||sweepT>=0&&sweepT<.7)return false;audio();sh.kid=P().kid;sh.r=ball.r;sh.v=v;shot=sh;state='roll';tR=0;tHit=0;trail=[];pathNow=null;gutterSaid=false;lastSpeed=v;slow=0;$('turn').hidden=true;hand.style.opacity=0;taught[G.cur]=true;try{speechSynthesis.cancel()}catch(e){}tone(95,0,.18,.4,'sine',55);burst(260,1,.12,.5);return true}
+function throwBall(sh,v){if(state!=='aim'||sweepT>=0&&sweepT<.7)return false;audio();sh.kid=P().kid;sh.r=ball.r;sh.v=v;shot=sh;state='roll';tR=0;tHit=0;trail=[];pathNow=null;gutterSaid=false;lastSpeed=v;$('turn').hidden=true;hand.style.opacity=0;taught[G.cur]=true;try{speechSynthesis.cancel()}catch(e){}tone(95,0,.18,.4,'sine',55);burst(260,1,.12,.5);return true}
 const style=sh=>Math.abs(sh.b)>.09&&Math.abs(sh.b)>Math.abs(sh.a)*.55?'S-curve':Math.abs(sh.a)>.42?'Monster hook':Math.abs(sh.a)>.05?'Hook':'Straight';
 /* turn a drawn stroke into a shot: overall lean + bend + wiggle */
 function readStroke(pts,h){
@@ -460,7 +460,7 @@ function update(dt){
  const aimK=G&&state!=='menu'&&P().kid;bump+=((aimK?1:0)-bump)*Math.min(1,dt*6);
  if(state==='aim'){const v=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);if(v){ball.x=cl(ball.x+v*dt*.55,-lim(),lim());if(pathNow)pathNow.x0=ball.x}}
  if(state==='roll')rollStep(dt);
- else if(state==='hold'){hold-=dt;for(acc+=dt;acc>=1/300;acc-=1/300)if(sweepT<.1)stepPins(pins,ball,1/300);if(hold<=0){if(G.end)finish();else startTurn()}}
+ else if(state==='hold'){hold-=dt;if(sweepT<.1){const n=Math.max(1,Math.ceil(dt*300-.01));for(let i=0;i<n;i++)stepPins(pins,ball,dt/n)}if(hold<=0){if(G.end)finish();else startTurn()}}
  if(sweepT>=0){const a=sweepT;sweepT+=dt;if(a<.9&&sweepT>=.9)resetPins();if(sweepT>1.6)sweepT=-1}
  if(sweepT<0&&sweepNext){if(!sweepNext.done)resetPins();sweepNext=null}
  for(const c of conf){c.l-=dt;c.vy-=2.2*dt;c.vy=Math.max(c.vy,-.75);c.x+=c.vx*dt+Math.sin(c.r)*.004;c.y+=c.vy*dt;c.r+=c.s*dt}
@@ -469,7 +469,7 @@ function update(dt){
  /* camera */
  let c;
  if(state==='menu'||state==='over'){const t=performance.now()/9000;c=[Math.sin(t)*1.5,1.5,2.3+Math.cos(t)*.4,Math.sin(t)*.3,.75,-6]}
- else if(state==='roll'||state==='hold'){const z=Math.max(ball.z+2.35,-(D-2.75));c=[ball.x*.3*(z>-5?1:.4),1.25,state==='hold'?-(D-2.75):z,ball.x*.25,.1,state==='hold'?-(D+.5):Math.max(z-7.8,-(D+.5))]}
+ else if(state==='roll'||state==='hold'){const e=-(D-2.75),q=ball.z+2.35-e,z=e+(q+Math.sqrt(q*q+1.1))/2;c=[ball.x*mix(.12,.3,cl((z-e)/3,0,1)),1.25,state==='hold'?-(D-2.75):z,ball.x*.25,.1,state==='hold'?-(D+.5):Math.max(z-7.8,-(D+.5))]}
  else c=[ball.x*.35,1.32,2.75,ball.x*.2,.02,-3.1];
  const k=1-Math.exp(-dt*(state==='roll'?9:state==='aim'?4.2:3)),n=['x','y','z','tx','ty','tz'];n.forEach((q,i)=>cam[q]+=(c[i]-cam[q])*k);
 }
@@ -478,15 +478,16 @@ function resetPins(){if(!sweepNext||sweepNext.done)return;sweepNext.done=true;
  else for(const p of pins){if(isDown(p))p.on=false;else{Object.assign(p,{y:COM,vx:0,vy:0,vz:0,wx:0,wy:0,wz:0,ux:0,uy:1,uz:0,fy:0,sleep:true,still:0});const l=Math.hypot(p.fx,p.fz)||1;p.fx/=l;p.fz/=l}}}
 function rollStep(dt){
  tR+=dt;const S=(D-.42)/D;
- if(slow>0){slow-=dt;dt*=.4}
- for(acc+=dt;acc>=1/300;acc-=1/300){const h=1/300,ox=ball.x,oz=ball.z;
+ const steps=Math.max(1,Math.ceil(dt*300-.01)),h=dt/steps;
+ for(let i=0;i<steps;i++){const ox=ball.x,oz=ball.z;
+  const wasFree=ball.free;
   if(!ball.free){
    if(shot.gut){ball.vx+=((shot.gut*(LW+GW/2)-ball.x)*90-ball.vx*12)*h;ball.x+=ball.vx*h;ball.z-=shot.v*.92*h;ball.y=Math.max(ball.r-.085,ball.y-h*.9);ball.vz=-shot.v*.92;if(ball.z<-D+.3){ball.free=true;ball.gut=1}}
    else{ball.z-=shot.v*h;const s=-ball.z/D;ball.x=shotX(shot,s);const vx=(ball.x-ox)/h;if(shot.kid&&Math.sign(vx)!==Math.sign(shot.vx0||vx)&&Math.abs(vx)>.05){tone(170,0,.15,.4,'sine',110);burst(350,1,.09,.5)}if(Math.abs(vx)>.05)shot.vx0=vx;ball.vx=vx;ball.vz=-shot.v;
     if(!shot.kid&&Math.abs(ball.x)>LW+.015){shot.gut=Math.sign(ball.x);ball.vx=cl(vx,-1,1);tone(80,0,.3,.6,'sine',45);burst(300,1,.25,.7)}
-    else if(s>=S){ball.free=true;if(!calm)slow=.5}}
+    else if(s>=S){ball.free=true}}
   }
-  if(ball.free){ball.gut=shot.gut?1:0;stepPins(pins,ball,h);if(shot.gut)ball.y=ball.z<-DE?ball.y:ball.r-.085}
+  if(wasFree){ball.gut=shot.gut?1:0;stepPins(pins,ball,h);if(shot.gut)ball.y=ball.z<-DE?ball.y:ball.r-.085}
   const dx=ball.x-ox,dz=ball.z-oz,d=Math.hypot(dx,dz);if(d>1e-6){spin(dz/d,0,-dx/d,d/ball.r);if(shot.a||shot.b)spin(0,1,0,-(shot.a+shot.b)*h*16)}
  }
  const L=trail[trail.length-1];if(ball.z>-D+.3&&(!L||L[1]-ball.z>.09))trail.push([ball.x,ball.z]);
@@ -536,7 +537,7 @@ function render(){
   if(t>.02){const l=[];for(let u=0;u<=t+.001;u+=.04)l.push(pt(u));line(l,op*.8)}hand.style.transform=`translate(${p.x}px,${p.y}px)`}
  hand.style.opacity=op;
 }
-let lastT=0;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.04,(t-lastT)/1000||0);lastT=t;update(dt);render()}
+let lastT=0;function loop(t){requestAnimationFrame(loop);const raw=(t-lastT)/1000||0,dt=Math.min(.04,raw);lastT=t;if(state==='roll'&&raw<.25){allF++;if(raw>.021)slowF++}update(dt);render()}
 
 /* ---------- menus ---------- */
 function cards(){store('players',players);store('len',len);
@@ -564,7 +565,7 @@ $('son').checked=snd;$('slev').value=vol*100;
 $('son').onchange=e=>{snd=e.target.checked;store('snd',snd);setVol();if(snd)pop()};
 $('slev').oninput=e=>{vol=e.target.value/100;store('vol',vol);setVol()};$('slev').onchange=pop;
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
-setVol();cards();requestAnimationFrame(loop);
+setVol();cards();view();gl.uniformMatrix4fv(U.V,false,VP);for(const m of[ohM,smileM,cubeM,flatM,ballM,pinM])draw(m,at(0,-50,0));requestAnimationFrame(loop);
 window.swerve={get s(){return{state,ball,shot,G,pins,sweepT,cam}},readStroke,project};
 }
 </script></body></html>
