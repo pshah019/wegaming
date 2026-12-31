@@ -29,6 +29,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #fill{height:100%;width:0;border-radius:4px;background:linear-gradient(#ffe48a,#f2a92c);transition:width .25s}
 #bar i{position:absolute;top:50%;width:19px;height:19px;margin:-10px 0 0 -10px}#bar svg{width:100%;height:100%;fill:#6b5f49;stroke:#120b06;stroke-width:2.4;overflow:visible}#bar i.on svg{fill:#f0b840}
 #lvl{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pick{position:fixed;z-index:6;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:7px;width:max-content;max-width:min(calc(100vw - 20px),560px);padding:9px;background:var(--paper);border:2px solid var(--edge);border-radius:18px;box-shadow:0 5px 0 #0004}#pick[hidden]{display:none}
+#pick button{width:68px;height:68px;padding:0;border-radius:14px;border:2px solid transparent;background:#ffffff14;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}#pick button:active{transform:scale(.94)}#pick button[aria-pressed=true]{border-color:#f0a63c;background:#f0a63c33}#pick canvas{width:60px;height:60px}
+@media(max-width:560px){#pick{max-width:336px}}@media(max-height:480px){#pick{bottom:6px;padding:5px}#pick button{width:58px;height:54px}#pick canvas{width:50px;height:50px}}
 #card{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:6px 20px 6px 8px;background:var(--paper);border:2px solid var(--edge);border-radius:12px;pointer-events:none;box-shadow:0 5px 0 #0004}
 #ci{width:72px;height:72px;flex:none}#cn{font-size:18px;color:var(--red)}#ct{font-size:15px;line-height:1.25;font-weight:700}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:8px 20px;border-radius:11px;border:2px solid var(--edge);background:linear-gradient(#5a4530,#3f2f20);font-size:18px;box-shadow:0 4px 0 var(--edge)}
@@ -63,6 +66,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <button id="bpa" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12"/></svg></button>
  <div id="sc"><div id="score">0</div><div id="bar"><div id="fill"></div><i id="p2"><svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.3 6.900.8-5.100 4.700 1.400 6.800L12 17.400l-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z"/></svg></i><i id="p3"><svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.3 6.900.8-5.100 4.700 1.400 6.800L12 17.400l-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z"/></svg></i></div><div id="lvl"></div><div id="tgt"></div></div>
 </div>
+<div id="pick" role="group" aria-label="Choose who flies next" hidden></div>
 <div id="card" hidden><canvas id="ci"></canvas><div><div id="cn"></div><div id="ct"></div></div></div>
 <div id="pause" class="panel" hidden><h2>Paused</h2><button id="presume" class="btn main">Keep going</button><button id="pretry" class="btn">Restart</button><button id="pmap" class="btn">Map</button></div>
 <div id="end" class="panel" hidden><h2 id="et"></h2><div id="stars"><span><svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.3 6.900.8-5.100 4.700 1.400 6.800L12 17.400l-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.3 6.900.8-5.100 4.700 1.400 6.800L12 17.400l-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z"/></svg></span><span><svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.3 6.900.8-5.100 4.700 1.400 6.800L12 17.400l-6.100 3.400 1.400-6.800-5.100-4.700 6.900-.8z"/></svg></span></div><div id="es"></div><div class="row"><button id="bmap" class="btn">Map</button><button id="bretry" class="btn">Retry</button><button id="bnext" class="btn main"><span>Next</span></button></div></div>
@@ -418,7 +422,10 @@ const CORE=(()=>{
  /* the next flyer may go as soon as the last one has clearly landed */
  const canLaunch=S=>S.queue.length>0&&S.left>0&&(S.phase==='aim'||S.phase==='fly'&&S.impact>0&&S.t-S.impact>1.3);
  /* put a waiting flyer in the sling; the one that was there takes its place in line */
- const canPick=S=>canLaunch(S)&&S.queue.length>1&&!canTap(S);
+ const canSet=S=>canLaunch(S)&&!(canTap(S)&&!S.live.hit);
+ /* the player may send any animal on any shot; the number of launches never changes */
+ const setNext=(S,type)=>{if(!canSet(S)||!FLYER[type]||S.queue[0]===type)return false;S.queue[0]=type;return true};
+ const canPick=S=>canSet(S)&&S.queue.length>1; // a landed bat or moth does not block switching
  function pick(S,k){const q=S.queue;if(!canPick(S)||!(k>0&&k<q.length)||q[k]===q[0])return false;[q[0],q[k]]=[q[k],q[0]];return true}
  /* px,py: pull vector from the sling to the held flyer */
  function launch(S,px,py){
@@ -467,7 +474,7 @@ const CORE=(()=>{
    }
  }
  const bonus=S=>S.queue.length*1000;
- return{settle,SLING,PULL,VLAUNCH,MAT,FLYER,CODE,make,launch,tap,canTap,canLaunch,canPick,pick,step,vel,stage,bonus,on:f=>{emit=f}}})();
+ return{settle,SLING,PULL,VLAUNCH,MAT,FLYER,CODE,make,launch,tap,canTap,canLaunch,canPick,canSet,setNext,pick,step,vel,stage,bonus,on:f=>{emit=f}}})();
 
 /* ===================================================================
    3. LEVELS. Forts are written with a few carpentry helpers that turn into
@@ -503,11 +510,11 @@ const LEVELS=(()=>{
  let num=0;const L=(n,v,intro,build)=>{o=[];build();const c=CREW[num++];let j=0;return{n,v,s:o.join(' ').replace(/(^| )n@/g,(m,a)=>a+c[j++%c.length]+'@'),intro}};
  return[
  /* ---------------- 1. THE OLD FOREST ---------------- */
- L('First Flight','BBB','bat',()=>{ // a slim watchtower
+ L('First Flight','BEBD','bat',()=>{ // a slim watchtower
   feet(11.5,1.5,2);tower(11.5,1.5,[1.25,'ww','tp.7@0'],[1.15,'ww','n@0'],[1.15,'ww','n@0']);roof(11.5,2.3,1.1);put('wc.9@13.7 wc.9@13.7 tp.7@13.7')}),
- L('Shriek Range','BBBB','bat2',()=>{ // twin lookouts and a bridge
+ L('Shriek Range','BEBDB','bat2',()=>{ // twin lookouts and a bridge
   put('wv1.5@12 wv1.5@13 wh1.7x.28@12.5 tp.7@12.5');for(const x of[10.5,14.5]){feet(x,1.3,2);tower(x,1.3,[1.3,'ww','tq.7@0'],[1.15,'ww','n@0'],[.9,'ww'])}put('wh3.1x.28@12.5 n@12.5');roof(10.15,1.5,.9);roof(14.85,1.5,.9)}),
- L('Potting Shed','BBB',null,()=>{ // a proper little house
+ L('Potting Shed','BDBE',null,()=>{ // a proper little house
   feet(12.4,3.2,3);room(12.4,3.2,1.4,'www','n@-.75 tp.8@.8');room(12.4,3,1.2,'wgw','tp.55@-.95 n@.75');room(12.4,1.4,1,'ww','n@0');put('tp.6@10.85 tp.6@13.95');roof(12.4,2.4,1.2);put('wc@15.6 wf.9x.9@15.6 tp.7@15.6')}),
  L('Three Is Company','EEBB','bees',()=>{ // three sisters; the tallest stands first in line
   feet(9.8,1.4,2);tower(9.8,1.4,[1.2,'ww','tp.6@0'],[1.1,'ww'],[1.1,'ww','tq.6@0'],[1.1,'ww','n@0']);roof(9.8,2,1);feet(12.3,1.4,2);tower(12.3,1.4,[1.2,'ww'],[1.1,'ww','tp.6@0'],[1.1,'ww','n@0']);roof(12.3,2,1);feet(14.8,1.4,2);tower(14.8,1.4,[1.2,'ww','tp.6@0'],[1.1,'ww','n@0']);roof(14.8,2,1);put('wc.9@16.9 tp.7@16.9')}),
@@ -590,7 +597,7 @@ const LEVELS=(()=>{
   room(14.3,6.4,1.7,'swwwws','n@-2.6 zz@-1.3 N@.05 zz@1.35 tp.9@2.6',{t:.36,bh:.36});room(14.3,5.6,1.5,'wwgww','tp.7@-2.1 n@-.7 tp.7@.7 tp.7@2.1');put('wf1.1x1.1@12.6 wf1.1x1.1@16 wd1x1.1@14.3 wh4.8x.28@14.3');room(14.3,3.4,1.4,'wgw','n@-.85 tp.8@.85');room(14.3,2.4,1.55,'ww','X@0');room(14.3,1.7,1.1,'gg','tp.7@0');roof(14.3,2.7,1.8);put('wB.4x.4@11.4 wB.4x.4@17.2')})
  ]})();
 /* a good human-like game on every level, exact squad */
-const BESTS=[3040,4540,2580,2830,4440,3390,3520,3560,4730,5350,3930,5410,5180,3970,4470,4560,5310,5670,5770,9500,2860,4840,4760,5290,5350,5680,7640,6040,5260,8250,7530,7620,7320,9280,8210,8270,7490,9520,7060,11330];
+const BESTS=[4040,3580,2830,2830,4440,3390,3520,3560,4730,5350,3930,5410,5180,3970,4470,4560,5310,5670,5770,9500,2860,4840,4760,5290,5350,5680,7640,6040,5260,8250,7530,7620,7320,9280,8210,8270,7490,9520,7060,11330];
 
 /* ===================================================================
    4. DRAWING: blocks, flyers, bandits, slingshot fork
@@ -1273,7 +1280,7 @@ function start(i,quick){
  $('lvl').textContent=(i+1)+'  '+LEVELS[i].n;$('tgt').textContent=(beaten(i)?'Beaten: ':'Beat ')+target(i);hud();const I=LEVELS[i].intro;hint=null;$('card').hidden=true;
  if(I){const[v,n,t]=INTRO[I];$('cn').textContent=n;$('ct').textContent=t;$('card').hidden=false;cardArt(v);hint=v}
  cyc=0;press=null;G.cardT=0;G.teach=!prog.swapped&&(prog.taught||0)<3&&new Set(G.S.queue).size>1;if(G.teach&&!quick){prog.taught=(prog.taught||0)+1;saveProg()}
- BACK.get(G.region);warm(G.S.queue,G.S.W.bodies.filter(b=>b.kind==='bandit').map(b=>b.sp+b.no%5),G.S.W.bodies.filter(b=>b.kind==='block'))}
+ openPick(false);BACK.get(G.region);warm(KINDS,G.S.W.bodies.filter(b=>b.kind==='bandit').map(b=>b.sp+b.no%5),G.S.W.bodies.filter(b=>b.kind==='block'))}
 /* waiting places: a planter beside the fork, or (tall screens) a burrow under it, where the room is */
 let TALL=false,bur={f:1},gap=1.1; // gap: distance between places on the log, never under 46 px so a thumb can pick
 const slotX=k=>TALL?cam.rest.L+(34+(k-1)*46)*bur.f/cam.rest.s:-.7-k*gap,slotY=()=>TALL?-88*bur.f/cam.rest.s:.5,slotR=t=>TALL?17*bur.f*(CORE.FLYER[t].r/.46)*(t==='beetle'?.6:.82)/cam.rest.s:CORE.FLYER[t].r*(t==='beetle'?.64:.86)*Math.min(1.3,gap/1.1);
@@ -1293,22 +1300,23 @@ function power(){if(G.S&&CORE.canTap(G.S)){CORE.tap(G.S);return true}return fals
 /* pixels of drag per unit of pull; shorter when the finger starts close to the screen edge */
 const pxPer=()=>Math.min(Math.max(cam.rest.s,39),Math.max(20,((aim.on?aim.sx:hand0())-10)/CORE.PULL)),hand0=()=>TALL?W*.6:X(0);
 cv.addEventListener('pointerdown',e=>{if(G.mode!=='play'||G.paused||e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch{}
- const S=G.S;if(!S||G.over)return;const x=e.clientX,y=e.clientY,near=TALL?y>70:Math.hypot(x-X(0),y-Y(2.3))<Math.max(110,3.4*cam.s);
- const qk=queueAt(x,y);if(qk){if(CORE.canTap(S))power();else if(pickable())press={k:qk,x,y,id:e.pointerId};return}
+ const S=G.S;if(!S||G.over)return;if(!$('pick').hidden){openPick(false);if(onSwap(e.clientX,e.clientY)||onSeat(e.clientX,e.clientY))return}const x=e.clientX,y=e.clientY,near=TALL?y>70:Math.hypot(x-X(0),y-Y(2.3))<Math.max(110,3.4*cam.s);
+ const qk=queueAt(x,y);if(qk){if(pickable())press={k:qk,x,y,id:e.pointerId};else if(CORE.canTap(S))power();return}
+ if(onSwap(x,y)){press={k:-1,x,y,id:e.pointerId};return}
  const both=CORE.canTap(S)&&near&&CORE.canLaunch(S);if(CORE.canTap(S)&&!both){power();return}
- if(CORE.canLaunch(S)&&near&&!aim.on){aim.on=true;aim.key=false;aim.orTap=both;aim.id=e.pointerId;aim.sx=x;aim.sy=y;aim.px=aim.py=0;aim.cr=0;seat.t=Math.max(seat.t,.6);G.introT=0;G.touched=true;G.impactX=null;return}
+ if(CORE.canLaunch(S)&&near&&!aim.on){aim.on=true;aim.key=false;aim.seat=onSeat(x,y)&&canSwap(true);aim.orTap=both&&!aim.seat;aim.id=e.pointerId;aim.sx=x;aim.sy=y;aim.px=aim.py=0;aim.cr=0;seat.t=Math.max(seat.t,.6);G.introT=0;G.touched=true;G.impactX=null;return}
  pan.on=true;pan.x=x;pan.o=pan.off;pan.id=e.pointerId});
-cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&G.mode==='play'&&!e.buttons)cv.style.cursor=G.S&&!G.paused&&pickable()&&queueAt(e.clientX,e.clientY)?'pointer':'';
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&G.mode==='play'&&!e.buttons)cv.style.cursor=G.S&&!G.paused&&pickable()&&(queueAt(e.clientX,e.clientY)||onSwap(e.clientX,e.clientY))?'pointer':'';
  if(aim.on&&e.pointerId===aim.id){let x=(e.clientX-aim.sx)/pxPer(),y=-(e.clientY-aim.sy)/pxPer();const l=Math.hypot(x,y),M=CORE.PULL;if(l>M){x*=M/l;y*=M/l}aim.px=x;aim.py=y;const q=Math.floor(Math.min(l,M)*4);if(q>aim.cr)SFX.creak(q/10);aim.cr=q}
  else if(pan.on&&e.pointerId===pan.id)pan.off=clamp(pan.o-(e.clientX-pan.x)/cam.s,-8,14)});
-const up=e=>{if(press&&e.pointerId===press.id){const p=press;press=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<16)choose(p.k)}if(aim.on&&!aim.key&&e.pointerId===aim.id){if(e.type==='pointercancel'){aim.px=aim.py=0}else if(aim.orTap&&Math.hypot(e.clientX-aim.sx,e.clientY-aim.sy)<9){aim.on=false;aim.px=aim.py=0;power();return}fire()}if(pan.on&&e.pointerId===pan.id)pan.on=false};
+const up=e=>{if(press&&e.pointerId===press.id){const p=press;press=null;if(e.type==='pointerup'){const near=Math.hypot(e.clientX-p.x,e.clientY-p.y)<16;if(p.k<0){if(near)nextKind()}else if(near||onSeat(e.clientX,e.clientY))choose(p.k)}}if(aim.on&&!aim.key&&e.pointerId===aim.id){if(e.type==='pointercancel'){aim.px=aim.py=0}else if(aim.orTap&&Math.hypot(e.clientX-aim.sx,e.clientY-aim.sy)<9){aim.on=false;aim.px=aim.py=0;power();return}else if(aim.seat&&Math.hypot(e.clientX-aim.sx,e.clientY-aim.sy)<9){aim.on=false;aim.px=aim.py=0;aim.rel=0;nextKind();return}fire()}if(pan.on&&e.pointerId===pan.id)pan.on=false};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{const k=e.key;if(G.mode==='title'){if((k==='Enter'||k===' ')&&document.activeElement===document.body){e.preventDefault();$('bplay').click()}return}
  if(G.mode==='map'){if(k==='ArrowLeft')turn(-1);else if(k==='ArrowRight')turn(1);return}
  if(G.mode!=='play')return;if(!$('end').hidden){if(k==='Enter'&&document.activeElement===document.body)($('bnext').hidden?$('bretry'):$('bnext')).click();if(k==='r'||k==='R')start(G.level,true);return}
  if(k==='p'||k==='P'||k==='Escape'){pause(!G.paused);return}if(G.paused||G.over)return;if(k==='r'||k==='R'){start(G.level,true);return}
  if(document.activeElement&&document.activeElement.id==='klv')return;
- if((k>='1'&&k<='9')||k==='s'||k==='S'||k==='Tab'&&!e.shiftKey){if(k==='Tab')e.preventDefault();if(e.repeat||!pickable())return;if(k>='1'&&k<='9')choose(+k);else for(let i=1;i<line.length;i++){cyc=cyc%(line.length-1)+1;if(line[cyc].type!==line[0].type){choose(cyc);break}}return}
+ if((k>='1'&&k<='9')||k==='s'||k==='S'||k==='Tab'&&!e.shiftKey){if(k==='Tab')e.preventDefault();if(e.repeat||!pickable())return;if(k>='1'&&k<='9')choose(+k);else nextKind();return}
  if(k===' '||k==='Enter'){e.preventDefault();if(e.repeat)return;if(CORE.canTap(G.S)){power();return}if(CORE.canLaunch(G.S)){if(!aim.key){keyAim();return}fire()}return}
  const st=e.shiftKey?.3:1;if(k.startsWith('Arrow')&&CORE.canLaunch(G.S)){e.preventDefault();if(k==='ArrowUp')aim.ka+=st;else if(k==='ArrowDown')aim.ka-=st;else if(k==='ArrowLeft')aim.kp=Math.max(.3,aim.kp-.02*st);else aim.kp=Math.min(1,aim.kp+.02*st);aim.ka=clamp(aim.ka,-40,85);keyAim()}});
 function keyAim(){if(aim.on&&!aim.key)return;aim.on=aim.key=true;seat.t=1;const a=aim.ka*Math.PI/180;aim.px=-Math.cos(a)*aim.kp*CORE.PULL;aim.py=-Math.sin(a)*aim.kp*CORE.PULL;G.touched=true;pan.off=0;G.impactX=null}
@@ -1321,8 +1329,8 @@ function warm(types,bandits,blocks=[]){const c=attic,play=G.mode==='play';for(co
  for(const b of blocks)for(let q=0;q<3;q++)ART.block(c,b,q);for(const b of blocks)if(b.mat==='w'&&b.shape==='box'){const[w,h]=b.dim,L=Math.max(w,h);if(L>=1.7)for(let id=0;id<4;id++)ART.block(c,{mat:'w',shape:'box',id,dim:w>h?[L/2-.06,h]:[w,L/2-.06]},1)}
  for(const k in DUST)soft(DUST[k]);for(const k in DOTS)dotOf(k)}
 /* ---------------- screens ---------------- */
-function show(m){G.mode=m;$('logo').hidden=m!=='title';$('title').hidden=m!=='title';$('map').hidden=m!=='map';$('hud').hidden=m!=='play';$('end').hidden=true;$('pause').hidden=true;$('card').hidden=true;KIT.backVisible(m==='title')}
-function pause(on){if(G.mode!=='play'||G.over)return;G.paused=on;$('pause').hidden=!on;if(on&&aim.on){aim.on=aim.key=false;aim.px=aim.py=0}}
+function show(m){G.mode=m;$('pick').hidden=true;$('logo').hidden=m!=='title';$('title').hidden=m!=='title';$('map').hidden=m!=='map';$('hud').hidden=m!=='play';$('end').hidden=true;$('pause').hidden=true;$('card').hidden=true;KIT.backVisible(m==='title')}
+function pause(on){if(G.mode!=='play'||G.over)return;G.paused=on;$('pause').hidden=!on;if(on)$('pick').hidden=true;if(on&&aim.on){aim.on=aim.key=false;aim.px=aim.py=0}}
 function goTitle(){G.S=null;show('title');G.region=0;layout();logo();warm(['bees','fish','bat','beetle','moth','dragon','squirrel'],[0])}
 function goMap(r){G.S=null;G.region=r??((prog.last/10)|0);show('map');layout();buildMap()}
 KIT.onBack=()=>{if(G.mode==='title')return false;if(G.mode==='map')goTitle();else goMap((G.level/10)|0);return true};
@@ -1342,7 +1350,8 @@ $('bre').onclick=()=>{SFX.tick();start(G.level,true)};$('bpa').onclick=()=>pause
 $('presume').onclick=()=>pause(false);$('pretry').onclick=$('bretry').onclick=()=>{SFX.tick();start(G.level,true)};
 $('pmap').onclick=$('bmap').onclick=()=>goMap((G.level/10)|0);$('bnext').onclick=()=>{SFX.tick();G.level===39?goMap(3):start(G.level+1)};
 for(const b of document.querySelectorAll('button'))b.addEventListener('pointerup',()=>setTimeout(()=>b.blur(),0));
-function cardArt(v){const c=$('ci'),q=Math.min(2,DPR);c.width=72*q;c.height=72*q;const g=c.getContext('2d');g.scale(q,q);g.translate(v==='dragon'||v==='fish'?44:36,40);if(v){const r=v==='beetle'?22:v==='bat'||v==='squirrel'?27:v==='moth'?22:v==='bees'?25:15;ART.flyer(g,v,r*.86,{t:.4,lx:.4,ly:0,mood:v==='fish'||v==='squirrel'||v==='dragon'?'fly':'idle'})}else{g.translate(0,-2);g.scale(50,50);ART.block(g,{mat:'z',shape:'can',dim:[.9,1.1],id:1},0)}}
+function portrait(g,v){g.translate(v==='dragon'||v==='fish'?44:36,40);const r=v==='beetle'?22:v==='bat'||v==='squirrel'?27:v==='moth'?22:v==='bees'?25:15;ART.flyer(g,v,r*.86,{t:.4,lx:.4,ly:0,mood:v==='fish'||v==='squirrel'||v==='dragon'?'fly':'idle'})}
+function cardArt(v){const c=$('ci'),q=Math.min(2,DPR);c.width=72*q;c.height=72*q;const g=c.getContext('2d');g.scale(q,q);if(v)portrait(g,v);else{g.translate(36,40);g.translate(0,-2);g.scale(50,50);ART.block(g,{mat:'z',shape:'can',dim:[.9,1.1],id:1},0)}}
 
 /* ---------------- layout + camera ---------------- */
 /* if a device cannot keep up, drop the pixel density a notch rather than the frame rate */
@@ -1408,8 +1417,24 @@ function choose(k){const S=G.S;if(!pickable()||!(k>0&&k<line.length))return;cons
  if(a.type===b.type){b.hop=a.hop=G.time;SFX.hop();return}
  const h=held(true),p=placeOf(k);if(!CORE.pick(S,k))return;
  a.fly={x:h.x,y:h.y,r:h.r,t:0,arc:.7};b.fly={x:p.x,y:p.y,r:p.r,t:0,arc:1.5};a.x=a.slot=slotX(k);line[0]=b;line[k]=a;seat.t=1;aim.rel=0;pan.off=0;G.impactX=null;G.introT=0;
- if(!prog.swapped){prog.swapped=1;saveProg()}SFX.hop();KIT.note(420,.12,'sine',.07,.1,640);
- const[v,n,t]=INTRO[b.type==='bat'?'bat2':b.type];$('cn').textContent=n;$('ct').textContent=t;cardArt(v);$('card').hidden=false;G.cardT=2.8}
+ picked(b.type)}
+/* tapping the animal in the launcher, or the round button over it, calls up the next different kind */
+const canSwap=held=>!!G.S&&!G.over&&!G.paused&&line.length>0&&(held||!aim.on||aim.key)&&CORE.canSet(G.S);
+const onSeat=(x,y)=>Math.hypot(x-X(CORE.SLING.x),y-Y(CORE.SLING.y))<Math.max(34,1.15*cam.s);
+const swapAt=()=>{const r=Math.max(20,Math.min(26,.75*cam.s));return[X(CORE.SLING.x),Y(CORE.SLING.y)-Math.max(1.5*cam.s,34)-r,r]};
+const onSwap=(x,y)=>{if(!canSwap()||seat.t<1)return false;const[a,b,r]=swapAt();return Math.hypot(x-a,y-b)<r+5};
+/* the picker: all seven, any level, any shot */
+const KINDS=['bat','bees','dragon','moth','fish','beetle','squirrel'];
+function buildPick(){const box=$('pick');box.replaceChildren(...KINDS.map(v=>{const b=document.createElement('button'),c=document.createElement('canvas'),q=Math.min(2,DPR);b.dataset.v=v;b.setAttribute('aria-label',INTRO[v][1]);c.width=c.height=64*q;const g=c.getContext('2d');g.scale(q*64/72,q*64/72);portrait(g,v);b.append(c);b.onclick=()=>{setKind(v);openPick(false)};return b}))}
+function openPick(on){const box=$('pick');if(on&&(!canSwap()||seat.t<1))return;if(on){if(!box.childElementCount)buildPick();for(const b of box.children)b.setAttribute('aria-pressed',b.dataset.v===line[0].type);G.cardT=0;$('card').hidden=true;G.introT=0;pan.off=0;SFX.hop()}box.hidden=!on}
+function nextKind(){openPick($('pick').hidden)}
+function setKind(v){if(!canSwap())return;if(line[0].type===v){line[0].hop=G.time;return}const h=held(true);if(!CORE.setNext(G.S,v))return;const r=slotR(v);
+ dust(h.x,h.y,7,'255,250,226',2.2,.4);line[0]={type:v,x:slotX(1),hop:-9,next:2,bl:1,fly:{x:h.x-2.6,y:h.y+2.4,r,t:0,arc:.8}};seat.t=1;aim.rel=0;G.impactX=null;picked(v)}
+function picked(v){if(!prog.swapped){prog.swapped=1;saveProg()}SFX.hop();KIT.note(420,.12,'sine',.07,.1,640);const[a,n,t]=INTRO[v==='bat'?'bat2':v];$('cn').textContent=n;$('ct').textContent=t;cardArt(a);$('card').hidden=false;G.cardT=2.8}
+function drawSwap(c){if(aim.on||seat.t<1||!canSwap())return;const[x,y,r]=swapAt(),t=G.time;c.save();c.translate(x,y);const p=prog.swapped?1:1+.06*Math.sin(t*4);c.scale(p,p);
+ c.beginPath();c.arc(0,2,r,0,TAU);c.fillStyle='rgba(0,0,0,.35)';c.fill();c.beginPath();c.arc(0,0,r,0,TAU);c.fillStyle='#2b2019';c.fill();c.lineWidth=2.5;c.strokeStyle='#f0a63c';c.stroke();
+ c.lineCap='round';c.lineWidth=r*.15;c.strokeStyle=c.fillStyle='#ffe9c4';for(let i=0;i<2;i++){c.rotate(Math.PI);c.beginPath();c.arc(0,0,r*.5,-2.75,-.75);c.stroke();c.save();c.rotate(-.62);c.translate(r*.5,0);c.beginPath();c.moveTo(-r*.24,-r*.06);c.lineTo(r*.24,-r*.06);c.lineTo(0,r*.27);c.closePath();c.fill();c.restore()}
+ c.restore()}
 /* first mixed squads: a hand shows that the ones on the log can be tapped */
 const teachAt=()=>G.teach&&!prog.swapped&&G.S.used===0&&!aim.on&&G.introT<=0&&seat.t>=1&&pickable()?line.findIndex((v,k)=>k>0&&v.type!==line[0].type):-1;
 function held(bare){const v=line[0];if(!v)return null;if(v.fly){const g=glide(v,CORE.SLING.x,CORE.SLING.y,CORE.FLYER[v.type].r),on=aim.on&&!bare;return{v,x:g.x+(on?aim.px:0),y:g.y+(on?aim.py:0),e:Math.min(g.e,.999),r:g.r,px:on?aim.px:0,py:on?aim.py:0}}const e=clamp(seat.t,0,1),r0=CORE.FLYER[v.type].r;let r=r0,x=CORE.SLING.x,y=CORE.SLING.y;if(e<1){const q=e*e*(3-2*e);x=mix(slotX(1),0,q);y=mix(slotY()+.4,CORE.SLING.y,q)+Math.sin(e*Math.PI)*1.5;r=mix(slotR(v.type),r,q)}
@@ -1441,6 +1466,7 @@ function drawPlay(c,al){const S=G.S,s=cam.s,t=G.time,R=G.region;
 
  if(h){const pl=Math.hypot(h.px,h.py),aimA=pl>.2?Math.atan2(-h.py,-h.px):.12,dart=ART.DART[h.v.type],ba=(dart?-aimA:clamp(-aimA,-.8,.8)*.55)*clamp(pl/.6,.3,1);c.save();c.translate(X(h.x),Y(h.y));if(h.e<1&&h.e>0)c.rotate((1-h.e)*-.5);ART.flyer(c,h.v.type,h.r*s,{ba,t,lx:.6,ly:-.1,blink:!aim.on&&(t*.4)%1>.965,sq:tr*.16,mood:h.e<1&&h.e>.05?'fly':'aim'});c.restore()}
  c.restore();
+ drawSwap(c);
  // flyers in the air
  for(const b of B)if(b.kind==='flyer'){let x=mix(b.px,b.x,al),y=mix(b.py,b.y,al);if(b===S.live&&b.vis<.075){const q=1-b.vis/.075;x+=aim.rx*q*q;y+=aim.ry*q*q}const a=-mix(b.pa,b.a,al);c.save();c.translate(X(x),Y(y));const dart=ART.DART[b.type],up=dart||b.hit?a:clamp(a,-.8,.8)*.6;
    if(b.drill){c.save();c.rotate(a);c.strokeStyle='rgba(255,244,214,.8)';c.lineWidth=.06*s;for(let i=0;i<3;i++){c.beginPath();c.ellipse((.35-i*.32)*s,0,.12*s,(.2+i*.13)*s,0,((t*26+i)%TAU),((t*26+i)%TAU)+3.6);c.stroke()}c.restore()}
