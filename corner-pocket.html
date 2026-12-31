@@ -54,7 +54,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}butto
 #hand{z-index:12;pointer-events:none;width:150px;margin-left:-75px;text-align:center;font:600 16px var(--disp);text-shadow:0 1px 4px #000,0 0 10px #000}#hand svg{width:46px;height:46px;display:block;margin:0 auto 2px;filter:drop-shadow(0 3px 5px #0009)}
 #hand.h svg{animation:hh 1.8s ease-in-out infinite}#hand.p svg{animation:hp 1.8s ease-in-out infinite}#hand.px svg{animation:hx 1.8s ease-in-out infinite}
 @keyframes hh{0%,100%{transform:translateX(-46px)}50%{transform:translateX(46px)}}@keyframes hp{0%,15%{transform:none}70%{transform:translateY(80px)}85%{transform:translateY(80px);opacity:1}100%{transform:translateY(80px);opacity:0}}@keyframes hx{0%,15%{transform:none}70%{transform:translateX(90px)}85%{transform:translateX(90px);opacity:1}100%{transform:translateX(90px);opacity:0}}
-@media (max-height:480px){.card{padding:12px 16px;gap:8px}.card h2{font-size:22px}.gc b{font-size:17px}.gc .tx{padding:4px 9px 5px}#menu header p,.gc span{display:none}#status{font-size:15px}.card ul{gap:4px;font-size:13.500px;line-height:1.28}#setup .cols{grid-template-columns:1fr 1fr;gap:8px 18px}.seg button{min-height:34px;font-size:15px}.seg.sw button{height:34px}.card,#tricks{max-width:min(760px,calc(100vw - 142px))}#tl b{font-size:13px}.fld{gap:3px}.btn{min-height:36px;padding:6px 14px}#spinpop canvas{width:170px;height:170px}#tricks{gap:7px;padding:10px 14px}}
+@media (max-height:480px){.card{padding:12px 16px;gap:8px}.card h2{font-size:22px}.gc b{font-size:17px}.gc .tx{padding:4px 9px 5px}#menu header p,.gc span{display:none}#status{font-size:15px}.card ul{gap:4px;font-size:13.500px;line-height:1.28}#setup .cols{grid-template-columns:1fr 1fr;gap:8px 18px}.seg button{min-height:34px;font-size:15px}.seg.sw button{height:34px}.card,#tricks{max-width:min(760px,calc(100vw - 142px))}#tl b{font-size:13px}#tl button{padding:5px 5px}.fld{gap:3px}.btn{min-height:36px;padding:6px 14px}#spinpop canvas{width:170px;height:170px}#tricks{gap:7px;padding:10px 14px}}
 @media (max-width:560px){#menu h1{font-size:27px;letter-spacing:.04em}#menu header p{font-size:13px}.plate{padding:0 7px;gap:5px}.plate .nm{font-size:14px}.plate .sc{font-size:23px}.plate .row{gap:1px;font-size:11px}.plate .row canvas{width:12px;height:12px}.plate .dot{display:none}#status{font-size:15px}.gc span{white-space:normal;font-size:11.500px;line-height:1.2;height:2.4em}.gc b{font-size:18px}.card{padding:16px}}
 </style>
 </head>
@@ -1078,7 +1078,7 @@ const SND=(()=>{
   if(txt!=null){say(txt);return}
   if(trick){say(trick.msg||trick.g);e.classList.toggle('foul',!!trick.bad);return}
   if(g.choice&&mode==='choice'){say(g.choice.q);g.choice.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='btn sm'+(i?'':' main');b.textContent=o;b.onclick=()=>pickChoice(i);e.append(b)});return}
-  const d=G[g.id],t=d.targets(g),you=curP().you;let nm=curP().name,s=g.text?g.text+'. ':'';
+  const d=G[g.id],t=d.targets(g),you=curP().you;let nm=curP().name,s=g.text?g.text+(/[.!?]$/.test(g.text)?' ':'. '):'';
   if(L.narrow&&s.length>34){say(g.text);return}
   if(g.over){say(nm=g.players[g.winner].name,0);e.append(document.createTextNode(g.players[g.winner].you?' win':' wins'));return}
   if(g.solo){say(g.text||(d.carom?'Practice: touch both balls':'Practice: shoot anything, drag any ball to move it'));return}
@@ -1118,7 +1118,8 @@ const SND=(()=>{
  function players(){const o=opt.opp;return o==='two'?[{name:'Player 1'},{name:'Player 2'}]:o==='solo'?[{name:'You',you:true}]:[{name:'You',you:true},{name:'Computer',ai:o}]}
  function start(id){const d=G[id];trick=null;const solo=opt.opp==='solo',pts=['straight','one','three','rail'].includes(id),r=opt.race[id]||(d.races?d.races[pts?0:0]:0);
   g=RULES.create(id,{players:players(),race:pts?r:0,solo,breaker:0});g.match=pts||!d.races||solo?1:r;enter(true)}
- function enter(fresh){mode='aim';disp.clear();undoS=[];$('menu').style.display='none';$('hud').hidden=false;close();KIT.backVisible(false);layout();sync(.001);let i=0;for(const d of disp.values())d.in=-(i++)*.022;resetShot();save();beginTurn();if(!opt.seen)showHand(0)}
+ function halt(){sim=null;strike=null;ai=null;after=null;keyShot=null;follow=null;dr=null;placing=null;pull=0;powShow=0;for(const k in keys)keys[k]=false;SND.rolling(0)}
+ function enter(fresh){halt();mode='aim';disp.clear();undoS=[];$('menu').style.display='none';$('hud').hidden=false;close();KIT.backVisible(false);layout();sync(.001);let i=0;for(const d of disp.values())d.in=-(i++)*.022;resetShot();save();beginTurn();if(!opt.seen)showHand(0)}
  function save(){if(g&&!trick)KIT.save('cp.match',g.over&&!(g.match>1&&Math.max(...g.racks)<g.match)?null:{g,at:Date.now()})}
  function resetShot(){pull=0;spin=[0,0];call=null;callLock=false;placing=null;guide=null;gDirty=true;aimTo=null;const c=cueB(),t=RULES.G[g.id].targets(g).map(n=>RULES.get(g,n)).filter(b=>b&&b.on);
   if(trick){aim=Math.atan2(trick.b[0].y-c.y,trick.b[0].x-c.x)+.12}
@@ -1134,6 +1135,7 @@ const SND=(()=>{
  function shoot(p,s){ // p: 0..1 slider power
   const v=s?s.v:PHYS.speed(p);if(g.solo&&!trick)undoS.push(JSON.stringify(g)),undoS.length>40&&undoS.shift();
   g.call=!trick&&G[g.id].needsCall&&!g.solo&&G[g.id].needsCall(g)?(s?s.call:call)||{ball:0,pocket:-1}:null;
+  if(!trick)KIT.save('cp.match',{g,shot:{ang:s?s.ang:aim,v,a:s?s.a:spin[0],b:s?s.b:spin[1]},at:Date.now()}); // committed: leaving now cannot take it back
   strike={t:0,from:s?s.pull:Math.max(.02,p*.30),v,a:s?s.a:spin[0],b:s?s.b:spin[1],ang:s?s.ang:aim,dur:clamp(.10-.05*(v/9),.045,.1)};aim=strike.ang;mode='strike';$('spinpop').hidden=true;hideHand(true);status();['power','wheel','spin'].forEach(wid)}
  function launch(){const s=strike;strike=null;sim=new PHYS.Sim(T(),g.balls);sim.strike(g.cue,s.ang,s.v,s.a,s.b);sim.seen=0;acc=0;snap=null;follow={t:0,x:cueB().x,y:cueB().y,ang:s.ang};mode='roll';pull=0;wid('power');SND.tip(s.v);guide=null}
  let follow=null,loup=null,wheelOn=false;
@@ -1150,18 +1152,21 @@ const SND=(()=>{
  function settle(){
   SND.rolling(0);const s=sim;sim=null;
   if(trick)return trickDone(s);
-  const r=RULES.apply(g,s);if(g.solo&&g.cleared){g.cleared=false;const o=g;g=RULES.create(o.id,{players:o.players,solo:true});g.players[0].score=o.players[0].score;g.shots=o.shots;g.match=1;g.text='Table cleared! Racked again'}
+  applyShot(s);
   for(const[n,d]of disp)if(d.hole)disp.delete(n);sync(.001);
-  if(g.over){if(g.match>=1&&!['straight','one','three','rail','rotation'].includes(g.id))g.racks[g.winner]++}
   if(g.foul&&!g.over)SND.foul();resetShot();save();beginTurn();
+ }
+ function applyShot(s){
+  RULES.apply(g,s);if(g.solo&&g.cleared){g.cleared=false;const o=g;g=RULES.create(o.id,{players:o.players,solo:true});g.players[0].score=o.players[0].score;g.shots=o.shots;g.match=1;g.text='Table cleared! Racked again'}
+  if(g.over){if(g.match>=1&&!['straight','one','three','rail','rotation'].includes(g.id))g.racks[g.winner]++}
  }
  const matchOver=()=>!(g.match>1)||Math.max(...g.racks)>=g.match;
  function finish(){
   const w=g.players[g.winner],m=matchOver(),you=w.you,cpu=g.players.some(p=>p.ai);cpu&&!you?SND.lose():SND.win();
   const sc=['eight','nine','ten'].includes(g.id)?(g.match>1?g.racks.join(' to '):''):g.players.map(p=>p.score).join(' to ')+(g.match>1?'   Frames '+g.racks.join(' to '):'');
   modal(`<h2>${esc(w.name)} ${you?'win':'wins'}${m?g.match>1?' the match':'':g.id==='snooker'?' the frame':' the rack'}</h2><p>${esc(g.why[0].toUpperCase()+g.why.slice(1))}.${sc?' Score '+sc+'.':''}</p><div class="brow"><button class="btn" data-a="menu">All games</button><button class="btn main" data-a="again">${m?'Play again':'Next '+(g.id==='snooker'?'frame':'rack')}</button></div>`,{menu:toMenu,again:()=>{const o=g;close();g=RULES.create(o.id,{players:o.players,race:o.race,breaker:1-o.breaker,racks:m?[0,0]:o.racks,solo:o.solo});g.match=o.match;enter(true)}},true)}
- function toMenu(){if(g&&!trick&&!sim&&!strike)save();mode='menu';g=null;trick=null;sim=null;strike=null;ai=null;after=null;SND.rolling(0);close();hideHand();$('spinpop').hidden=true;$('hud').hidden=true;$('menu').style.display='';attract();KIT.backVisible(true);buildFoot();layout()}
- function resume(){const s=KIT.load('cp.match',null);if(!s||!s.g||!G[s.g.id])return;g=s.g;trick=null;if(g.over){const o=g;g=RULES.create(o.id,{players:o.players,race:o.race,breaker:1-o.breaker,racks:o.racks});g.match=o.match}if(g.players[1]&&g.players[1].ai)opt.opp=g.players[1].ai;enter()}
+ function toMenu(){if(g&&!trick&&!sim&&!strike)save();halt();mode='menu';g=null;trick=null;close();hideHand();$('spinpop').hidden=true;$('hud').hidden=true;$('menu').style.display='';attract();KIT.backVisible(true);buildFoot();layout()}
+ function resume(){const s=KIT.load('cp.match',null);if(!s||!s.g||!G[s.g.id])return;g=s.g;trick=null;if(s.shot){const m=new PHYS.Sim(T(),g.balls),q=s.shot;m.strike(g.cue,q.ang,q.v,q.a,q.b);m.run(60);applyShot(m)}else if(g.over){const o=g;g=RULES.create(o.id,{players:o.players,race:o.race,breaker:1-o.breaker,racks:o.racks});g.match=o.match}if(g.players[1]&&g.players[1].ai)opt.opp=g.players[1].ai;enter()}
 
  /* ---------- computer's turn ---------- */
  function startAI(){AI.late=false;ai={gen:AI.think(g,curP().ai),t:0,ph:'think',a0:aim,ex:0};const t=G[g.id].targets(g).map(n=>RULES.get(g,n)),c=cueB(),o=t[Math.random()*t.length|0];ai.look=Math.atan2(o.y-c.y,o.x-c.x);pull=0}
@@ -1234,7 +1239,7 @@ const SND=(()=>{
  /* ---------- table touch: drag to turn the aim, drag the cue ball when it is in hand, tap to point ---------- */
  const ov=$('ov');let dr=null;
  ov.addEventListener('pointerdown',e=>{if(dr||e.button>0)return;if(mode!=='aim'||!human()&&!trick)return;$('spinpop').hidden=true;const x=e.clientX,y=e.clientY,c=cueB(),R=T().R*V.s;let grab=null;
-  if(g.hand||g.solo&&!trick){let bd=Math.max(30,R*2.200);for(const b of g.balls){if(!b.on||!g.solo&&b.n!==g.cue)continue;const s=V.toS(b.x,b.y),q=Math.hypot(s[0]-x,s[1]-y)-(b.n===g.cue?6:0),lim=b.n===g.cue?bd:R*1.150;if(q<lim&&(!grab||q<grab.q))grab={b,q,ox:s[0]-x,oy:s[1]-y}}}
+  if(g.hand||g.solo&&!trick){let bd=Math.max(30,R*2.200);for(const b of g.balls){if(!b.on||!g.solo&&b.n!==g.cue)continue;const s=V.toS(b.x,b.y),q=Math.hypot(s[0]-x,s[1]-y)-(b.n===g.cue?6:0),lim=b.n===g.cue?bd:R*1.150;if(q<lim&&(!grab||q<grab.q))grab={b,q,x0:b.x,y0:b.y,ox:s[0]-x,oy:s[1]-y}}}
   dr={id:e.pointerId,x,y,x0:x,y0:y,moved:0,grab,t:performance.now()};try{ov.setPointerCapture(e.pointerId)}catch{}ov.classList.add('drag');aimTo=null});
  ov.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id||mode!=='aim')return;const x=e.clientX,y=e.clientY,dx=x-dr.x,dy=y-dr.y;dr.moved+=Math.hypot(dx,dy);dr.x=x;dr.y=y;idle=0;
   if(dr.grab){if(dr.moved<5)return;const b=dr.grab.b,w=V.toW(x+dr.grab.ox,y+dr.grab.oy);movePlace(b,w[0],w[1]);return}
@@ -1242,14 +1247,14 @@ const SND=(()=>{
   const c=cueB(),s=V.toS(c.x,c.y),rx=x-dx/2-s[0],ry=y-dy/2-s[1],r2=Math.max(90*90,rx*rx+ry*ry),sp=Math.hypot(dx,dy),k=clamp(.28+sp*.055,.28,1);
   turn(-(rx*dy-ry*dx)/r2*k);hideHand(false,0)});
  const up=e=>{if(!dr||e.pointerId!==dr.id)return;const q=dr;dr=null;ov.classList.remove('drag');if(mode!=='aim')return;
-  if(placing){endPlace();return}
+  if(placing){endPlace(q.grab);return}
   if(q.moved<7&&e.type==='pointerup')tap(q.x0,q.y0)};
  ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);ov.addEventListener('lostpointercapture',up);
  ov.addEventListener('wheel',e=>{e.preventDefault();if(mode==='aim'&&(human()||trick)){turn(-(e.deltaY||e.deltaX)*.00009);wheelA+=e.deltaY*.004;wid('wheel')}},{passive:false});
  function turn(a){aim+=a;aimTo=null;gDirty=true;idle=0}
  function movePlace(b,x,y){const t=T(),mx=t.L/2-t.R-1e-5,my=t.W/2-t.R-1e-5;x=clamp(x,-mx,mx);y=clamp(y,-my,my);if(g.hand==='kitchen'&&!g.solo)x=Math.min(x,t.headX);if(g.hand==='D'&&!g.solo){const q=RULES.snk;x=Math.min(x,q.x0);const l=Math.hypot(x-q.x0,y);if(l>q.r-.0005){x=q.x0+(x-q.x0)/l*(q.r-.0005);y=y/l*(q.r-.0005)}}
   const ok=g.solo?RULES.free(g,x,y,b.n):RULES.canPlace(g,x,y);const d=disp.get(b.n);d.go=null;rollQ(d,x-d.x,y-d.y);d.x=x;d.y=y;if(ok){b.x=x;b.y=y}placing={n:b.n,x,y,ok,moving:true,b};gDirty=true}
- function endPlace(){const p=placing,d=disp.get(p.n);placing=null;if(!p.ok){d.go={x:d.x,y:d.y,t:0};status('That spot is blocked, so the ball went back',true)}else{SND.tick(.15);hud()}gDirty=true;save()}
+ function endPlace(from){const p=placing,d=disp.get(p.n);placing=null;if(!p.ok){p.b.x=from.x0;p.b.y=from.y0;d.go={x:d.x,y:d.y,t:0};status('That spot is blocked, so the ball went back',true)}else{SND.tick(.15);hud()}gDirty=true;save()}
  function tap(x,y){const c=cueB();
   if(!trick&&!g.solo&&G[g.id].needsCall&&G[g.id].needsCall(g))for(const p of T().pockets){const s=V.toS(p.x,p.y);if(Math.hypot(s[0]-x,s[1]-y)<Math.max(26,p.r*V.s*1.350)){const n=g.id==='eight'?8:guide&&guide.first!=null?guide.second??guide.first:G[g.id].targets(g)[0];if(callLock&&call.pocket===p.i){callLock=false}else{call={ball:n,pocket:p.i};callLock=true}SND.tick(.25);gDirty=true;return}}
   const w=V.toW(x,y);if(Math.hypot(w[0]-c.x,w[1]-c.y)<T().R*1.500)return;aimTo=Math.atan2(w[1]-c.y,w[0]-c.x);idle=0}
@@ -1262,7 +1267,7 @@ const SND=(()=>{
  {const c=$('spinpop').querySelector('canvas');let on=false;const set=e=>{const r=c.getBoundingClientRect(),q=r.width/2;let x=(e.clientX-r.left-q)/(q-5),y=-(e.clientY-r.top-q)/(q-5),l=Math.hypot(x,y);if(l>.5){x*=.5/l;y*=.5/l}if(l<.05)x=y=0;spin=[x,y];gDirty=true;wid('spinpop');wid('spin')};c.addEventListener('pointerdown',e=>{on=true;try{c.setPointerCapture(e.pointerId)}catch{}set(e)});c.addEventListener('pointermove',e=>on&&set(e));for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>on=false);$('spc').onclick=()=>{spin=[0,0];gDirty=true;wid('spinpop');wid('spin')};$('spo').onclick=()=>{$('spinpop').hidden=true}}
  const keys={};let kt=0;
  addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape'){if(!$('veil').hidden){if(!modalLock)close()}else if(!$('spinpop').hidden)$('spinpop').hidden=true;else if(mode!=='menu')gameMenu();return}
-  if(!$('veil').hidden||mode==='menu')return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(/^Arrow|^[wasdcijkl ]$/.test(k)){if(e.target.tagName==='BUTTON'&&k===' '||e.target.tagName==='INPUT')return;e.preventDefault()}
+  if(!$('veil').hidden||mode==='menu')return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(/^Arrow|^[wasdcijkl ]$/.test(k)){if(e.target.tagName==='INPUT')return;if(e.target.tagName==='BUTTON'){if(k===' '&&e.target.closest('#status'))return;e.target.blur()}e.preventDefault()}
   if(mode!=='aim'||!human()&&!trick)return;keys[k]=true;keys.shift=e.shiftKey;
   if(k===' '&&!e.repeat&&!placing){keyShot={t:0,p:kp}}
   if(k==='c'){spin=[0,0]}const s={w:[0,.05],s:[0,-.05],a:[-.05,0],d:[.05,0]}[k];if(s){let x=spin[0]+s[0],y=spin[1]+s[1],l=Math.hypot(x,y);if(l>.5){x*=.5/l;y*=.5/l}spin=[x,y]}if(s||k==='c'){gDirty=true;wid('spin');wid('spinpop')}});
@@ -1275,6 +1280,8 @@ const SND=(()=>{
   const mx=(keys.l?1:0)-(keys.j?1:0),my=(keys.i?1:0)-(keys.k?1:0);if((mx||my)&&g.hand){const c=cueB(),s=V.toS(c.x,c.y),q=.35*dt*V.s*(keys.shift?.3:1),w=V.toW(s[0]+mx*q,s[1]-my*q);movePlace(c,w[0],w[1]);const ok=placing.ok;placing=null;if(!ok){const d=disp.get(g.cue);d.x=c.x;d.y=c.y}}
  }
  let powShow=0;
+
+ $('hud').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()}); // so Space always means shoot
 
  /* ---------- first-time pointers ---------- */
  let handI=-1;const HAND='<svg viewBox="0 0 24 24"><path fill="#fff3da" stroke="#2a180b" stroke-width="1.200" stroke-linejoin="round" d="M8.500 11.500V4.300a1.600 1.600 0 0 1 3.200 0v5.200l.3-.1a1.500 1.500 0 0 1 2.700.5 1.500 1.500 0 0 1 2.600.6 1.500 1.500 0 0 1 2.500 1.100v4.200c0 3.500-2.300 6-5.800 6-2.700 0-4.300-1.200-5.500-3.300L5.300 13.900c-.9-1.600 1-2.700 2-1.500z"/></svg>';
@@ -1305,8 +1312,8 @@ const SND=(()=>{
  /* ---------- trick shots ---------- */
  function trickList(){const n=Object.keys(stars).length,tot=Object.values(stars).reduce((a,b)=>a+b,0);
   modal(`<h2>Trick shots</h2><p style="color:var(--dim)">${tot} of ${TRICKS.list.length*3} stars. First try earns three.</p><div id="tl">${TRICKS.order.map((id,i)=>{const k=TRICKS.list[id];return`<button data-t="${id}"><b>${k.t}</b><i>${starRow(stars[id]||0)}</i></button>`}).join('')}</div><div class="brow"><button class="btn" data-a="x">Close</button></div>`,{x:()=>{close();if(mode!=='menu')toMenu()}},false,'tricks');
-  menuFit();$('tl').onclick=e=>{const b=e.target.closest('[data-t]');if(b){SND.tick(.15);close();setTrick(+b.dataset.t,0)}}}
- function setTrick(id,tries){const k=TRICKS.list[id];const was=mode;trick={...k,tries,watched:was!=='menu'&&trick&&trick.id===id&&trick.watched};sim=null;strike=null;after=null;SND.rolling(0);
+  menuFit();$('tl').querySelectorAll('b').forEach(b=>{for(let f=parseFloat(getComputedStyle(b).fontSize);b.scrollWidth>b.clientWidth&&f>9;f-=.5)b.style.fontSize=f-.5+'px'});$('tl').onclick=e=>{const b=e.target.closest('[data-t]');if(b){SND.tick(.15);close();setTrick(+b.dataset.t,0)}}}
+ function setTrick(id,tries){const k=TRICKS.list[id];const was=mode;trick={...k,tries,watched:was!=='menu'&&trick&&trick.id===id&&trick.watched};halt();
   g={id:'nine',table:'pool',balls:k.balls.map(b=>({...b})),cue:0,turn:0,players:[{name:'You',you:true,score:0,fouls:0}],racks:[0,0],race:0,match:1,phase:'play',hand:null,solo:true,streak:0,shots:tries,tray:[],text:'',over:false};
   $('menu').style.display='none';$('hud').hidden=false;KIT.backVisible(false);if(was==='menu'||!disp.size){disp.clear()}for(const[n,d]of disp)if(d.hole||!RULES.get(g,n))disp.delete(n);mode='aim';layout();sync(.001);const a=aim;resetShot();if(tries&&was!=='menu')aim=a;beginTurn();if(!opt.seen&&handI<0)showHand(0);if(tries>=2&&!trick.watched&&k.sol)offerHelp()}
  function offerHelp(){const e=$('status');const b=document.createElement('button');b.className='btn sm';b.textContent='Show me';b.onclick=()=>{trick.watched=true;trick.demo=true;const s=k0().sol;spin=[s[2],s[3]];wid('spin');mode='think';ai={ph:'turn',t:0,a0:aim,s:{ang:s[0],v:s[1],a:s[2],b:s[3]},ex:0,pull:.02};status('Watch the line and the spin',false)};e.append(b)}
