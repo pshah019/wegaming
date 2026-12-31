@@ -17,20 +17,16 @@
   html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
   body{background:radial-gradient(900px 500px at 80% -10%,#2b2f7a 0%,transparent 60%),#0f1530;color:#fff;
        font-family:"Arial Rounded MT Bold","Nunito","Trebuchet MS",system-ui,sans-serif}
-  #menu{height:100%;overflow-y:auto;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
-        display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;align-content:center;max-width:1000px;margin:0 auto}
-  .tile{border:0;border-radius:36px;padding:28px 16px 22px;cursor:pointer;color:#14182f;font:inherit;
-        display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 10px 0 rgba(0,0,0,.25);
+  /* every game on one screen: fit() picks the columns and tile size (--w, --h) */
+  #menu{height:100%;overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+        display:grid;grid-template-columns:repeat(var(--cols,4),var(--w,200px));grid-auto-rows:var(--h,200px);gap:var(--gap,14px);justify-content:center;align-content:safe center}
+  .tile{border:0;border-radius:calc(var(--w,200px)*.17);padding:0 4px;cursor:pointer;color:#14182f;font:inherit;min-width:0;overflow:hidden;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;box-shadow:0 5px 0 rgba(0,0,0,.25);
         transition:transform .12s}
-  .tile:active{transform:translateY(6px) scale(.97);box-shadow:0 4px 0 rgba(0,0,0,.25)}
-  .tile .pic{font-size:110px;line-height:1.05}
-  .tile .label{font-size:26px;font-weight:800}
-  .tile.folder{background:linear-gradient(160deg,#3a3f8f,#26215f) !important;color:#fff;border:4px dashed rgba(255,255,255,.35)}
-  .tile.folder .pic{position:relative}
-  .tile.folder .mini{font-size:15px;font-weight:700;opacity:.8;margin-top:-4px}
-  .tile.back{background:#fff !important;color:#14182f}
+  .tile:active{transform:translateY(4px) scale(.97);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .tile .pic{font-size:calc(var(--s,150px)*.46);line-height:1.1}
+  .tile .label{font-size:clamp(11px,calc(var(--s,150px)*.125),24px);font-weight:800;line-height:1.08;text-align:center;height:2.2em;display:grid;place-items:center}
   .msg{grid-column:1/-1;text-align:center;font-size:22px;opacity:.8}
-  .head{grid-column:1/-1;text-align:center;font-size:30px;font-weight:800;margin-bottom:-6px}
   #game{position:fixed;inset:0;display:none;background:#000}
   #game iframe{width:100%;height:100%;border:0;display:block}
   #home{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:calc(12px + env(safe-area-inset-left));z-index:10;
@@ -83,6 +79,7 @@ function closeGame(){
   clearTimeout(readyT);
   game.replaceChildren();
   document.body.classList.remove("playing");
+  fit();
 }
 document.getElementById("home").onclick = closeGame;
 window.addEventListener("message", e => {
@@ -101,30 +98,24 @@ function tile(g){
   b.onclick = () => play(g);
   return b;
 }
-/* Grown-up games live behind one "Adult Games" folder tile */
+/* All games together, sized so the whole library fits on one screen */
 let LIST = [];
-function renderMenu(folder){
-  const kids = LIST.filter(g => g.section !== "adult");
-  const adults = LIST.filter(g => g.section === "adult");
-  if (folder === "adult") {
-    const head = document.createElement("div"); head.className = "head"; head.textContent = "🔒 Adult Games";
-    const back = document.createElement("button"); back.className = "tile back";
-    back.innerHTML = '<div class="pic">⬅</div><div class="label">Back</div>';
-    back.onclick = () => renderMenu();
-    menu.replaceChildren(head, back, ...adults.map(tile));
-    menu.scrollTop = 0;
-    return;
+function fit(){
+  const n = LIST.length; if (!n) return;
+  const cs = getComputedStyle(menu), gap = Math.min(innerWidth, innerHeight) < 600 ? 7 : 14;
+  const W = menu.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = menu.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 5;
+  let best = null;
+  for (let c = 2; c <= n; c++) {
+    const r = Math.ceil(n / c), w = Math.min(220, (W - gap * (c - 1)) / c), h = Math.min(w * 1.15, (H - gap * (r - 1)) / r), s = Math.min(w, h);
+    if (!best || s > best.s) best = { c, w, h, s };
   }
-  const tiles = kids.map(tile);
-  if (adults.length) {
-    const f = document.createElement("button"); f.className = "tile folder";
-    f.innerHTML = '<div class="pic">🔒</div><div class="label">Adult Games</div><div class="mini"></div>';
-    f.querySelector(".mini").textContent = adults.map(g => g.emoji).join(" ");
-    f.onclick = () => renderMenu("adult");
-    tiles.push(f);
-  }
-  menu.replaceChildren(...tiles);
+  if (best.s < 72) { const c = Math.max(3, Math.floor((W + gap) / (96 + gap))), w = (W - gap * (c - 1)) / c; best = { c, w, h: w * 1.1, s: w }; } /* too many for this screen: scroll */
+  const set = (k, v) => menu.style.setProperty(k, v);
+  set("--cols", best.c); set("--w", Math.floor(best.w) + "px"); set("--h", Math.floor(best.h) + "px"); set("--s", Math.floor(best.s) + "px"); set("--gap", gap + "px");
 }
+function renderMenu(){ menu.replaceChildren(...LIST.map(tile)); fit(); }
+addEventListener("resize", () => { if (!document.body.classList.contains("playing")) fit(); });
 fetch("/games.json").then(r => r.json()).then(list => { LIST = list; renderMenu(); }).catch(() => {
   menu.innerHTML = '<div class="msg">Open once with internet to get the games 🙂</div>';
 });
