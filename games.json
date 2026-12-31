@@ -164,5 +164,12 @@
     "assets": [
       "math-regions.js"
     ]
+  },
+  {
+    "name": "Corner Pocket",
+    "emoji": "🎱",
+    "file": "corner-pocket.html",
+    "color": "#1f6f94",
+    "section": "adult"
   }
 ]
