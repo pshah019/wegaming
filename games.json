@@ -100,6 +100,12 @@
     "color": "#f2a33a"
   },
   {
+    "name": "Gulp and Go",
+    "emoji": "🐣",
+    "file": "gulp-and-go.html",
+    "color": "#ffd15c"
+  },
+  {
     "name": "Minesweeper",
     "emoji": "💣",
     "file": "minesweeper.html",
