@@ -88,6 +88,12 @@
     "color": "#e2582b"
   },
   {
+    "name": "Wing Wreckers",
+    "emoji": "🦇",
+    "file": "wing-wreckers.html",
+    "color": "#b8651f"
+  },
+  {
     "name": "Minesweeper",
     "emoji": "💣",
     "file": "minesweeper.html",
