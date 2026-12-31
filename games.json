@@ -94,6 +94,12 @@
     "color": "#b8651f"
   },
   {
+    "name": "Zoo Buddies",
+    "emoji": "🦁",
+    "file": "zoo-buddies.html",
+    "color": "#f2a33a"
+  },
+  {
     "name": "Minesweeper",
     "emoji": "💣",
     "file": "minesweeper.html",
