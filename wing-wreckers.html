@@ -452,11 +452,12 @@ const CORE=(()=>{
     b.woe=(b.woe||0)+(low||over||under?P.DT:-P.DT);if(b.woe<0)b.woe=0;if(b.woe>.05)b.dizzy=Math.max(b.dizzy,.6);if(b.woe>(low?.12:.55)*(S.tough>1?2.5:1))popBandit(S,b);b.load=0}
    if(b.y<-1.1&&S.ponds.length&&!b.wet){b.wet=true;emit('splash',{b});if(b.kind==='bandit')popBandit(S,b,'water');else P.remove(S.W,b)}
    else if(b.x<-30||b.x>50||b.y<-8){if(b.kind==='bandit')popBandit(S,b);else P.remove(S.W,b)}}
-  if(S.phase==='fly'&&!S.left&&S.t-S.popT>.9){S.phase='won';emit('phase','won')}
+  // the last one may give up while the next flyer is already being aimed
+  if((S.phase==='fly'||S.phase==='aim')&&S.used&&!S.left&&S.t-S.popT>.9){S.phase='won';emit('phase','won')}
   if(S.phase==='fly'){S.sinceShot+=P.DT;let alive=0;
    for(const b of S.shot)if(!b.dead){const slow=Math.hypot(b.vx,b.vy)<.5;b.rest2=b.hit&&slow?(b.rest2||0)+P.DT:0;
     if(b.rest2>.7||b.hit&&S.t-b.hitT>4.5||S.t-b.born>9||b.x<-8&&b.y<1.5||b.x>38){P.remove(S.W,b);emit('gone',{b})}else alive++}
-   let mv=false;for(const b of S.W.bodies)if(b.im&&!b.dead&&!b.asleep&&b.kind!=='flyer'&&(b.vx*b.vx+b.vy*b.vy>.02||Math.abs(b.w)>.12)){mv=true;break}
+   let mv=false;for(const b of S.W.bodies)if(b.woe>0&&!b.dead&&S.after<4||b.im&&!b.dead&&!b.asleep&&b.kind!=='flyer'&&(b.vx*b.vx+b.vy*b.vy>.02||Math.abs(b.w)>.12)){mv=true;break}
    if(!alive&&!S.pend.length){S.quiet=mv?0:S.quiet+P.DT;S.after=(S.after||0)+P.DT;
     if(!S.left||S.quiet>.25||S.after>5.5){S.quiet=0;S.after=0;S.live=null;S.shot=[];
      if(!S.left){S.phase='won'}else if(!S.queue.length)S.phase='lost';else S.phase='aim';emit('phase',S.phase)}}
