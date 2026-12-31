@@ -26,13 +26,12 @@
   nav button{font:inherit;font-weight:700;background:none;border:0;color:var(--muted);padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer}
   nav button.on{color:var(--text);border-color:var(--amber)}
   main{max-width:1200px;margin:0 auto;padding:24px 32px 60px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  @media (max-width:820px){.grid{grid-template-columns:1fr}.ready{order:-1}}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px}
   .card h2{font-family:'Baloo 2',sans-serif;font-size:24px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
   .dot{width:12px;height:12px;border-radius:50%}
   .count{margin-left:auto;font-family:Nunito;font-size:13px;font-weight:700;color:var(--muted);background:var(--panel2);padding:2px 10px;border-radius:99px}
-  .review{margin-top:20px}
   ul{list-style:none;margin:0;padding:0}
   li{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
   li .name{flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -50,15 +49,12 @@
   form.add{display:flex;gap:8px;margin-top:6px}
   form.add input{flex:1;font:inherit;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 10px}
   form.add button{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-  /* Adult Games folder */
-  li.folder{cursor:pointer;background:linear-gradient(90deg,#2a2f66,#30296a);border-color:#4b4aa0;user-select:none}
-  li.folder:hover{border-color:var(--amber)}
-  li.folder .name{color:var(--text)}
-  li.folder .sub{font-weight:600;font-size:13px;color:var(--muted);margin-left:6px}
-  li.folder .chev{font-size:18px;color:var(--muted);transition:transform .2s}
-  li.folder.open .chev{transform:rotate(90deg)}
-  .folderList{display:none;margin:-2px 0 10px 18px;padding-left:12px;border-left:3px solid #4b4aa0}
-  .folderList.open{display:block}
+  /* Ready to Play: every game at once, in columns */
+  .ready{margin-bottom:20px}
+  #ready{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:8px}
+  #ready li{margin:0;padding:7px 10px}
+  #ready .name{white-space:nowrap}
+  @media (max-width:480px){header{padding:20px 14px 0}main{padding:16px 14px 40px}.card{padding:14px 12px 10px}.add input{min-width:0}}
   dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(520px,92vw)}
   dialog::backdrop{background:rgba(5,8,25,.7)}
   dialog h3{font-family:'Baloo 2',sans-serif;margin:0 0 10px;font-size:22px}
@@ -80,6 +76,11 @@
 </header>
 
 <main>
+  <section class="card ready">
+    <h2><span class="dot" style="background:var(--green)"></span>Ready to Play! <span class="count" id="c-ready"></span></h2>
+    <ul id="ready"></ul>
+  </section>
+
   <div class="grid">
     <section class="card building">
       <h2><span class="dot" style="background:var(--pink)"></span>Still Building <span class="count" id="c-building"></span></h2>
@@ -87,17 +88,13 @@
       <form class="add" data-list="building"><input placeholder="Add a game in progress…" maxlength="60"><button class="btn">Add</button></form>
     </section>
 
-    <section class="card ready">
-      <h2><span class="dot" style="background:var(--green)"></span>Ready to Play! <span class="count" id="c-ready"></span></h2>
-      <ul id="ready"></ul>
+    <section class="card review">
+      <h2><span class="dot" style="background:var(--amber)"></span>Review and Update <span class="count" id="c-review"></span></h2>
+      <ul id="review"></ul>
+      <form class="add" data-list="review"><input placeholder="Add a game to review…" maxlength="60"><button class="btn">Add</button></form>
     </section>
   </div>
 
-  <section class="card review">
-    <h2><span class="dot" style="background:var(--amber)"></span>Review and Update <span class="count" id="c-review"></span></h2>
-    <ul id="review"></ul>
-    <form class="add" data-list="review"><input placeholder="Add a game to review…" maxlength="60"><button class="btn">Add</button></form>
-  </section>
 </main>
 
 <dialog id="notesDlg">
@@ -134,27 +131,11 @@ function readyRow(g){
     el("span", { className: "emoji", textContent: g.emoji }),
     el("a", { className: "name", href: g.file, target: "_blank", rel: "noopener", textContent: g.name }),
     el("a", { className: "btn play", href: g.file, target: "_blank", rel: "noopener", textContent: "▶ Play" }),
-    el("a", { className: "btn dl", href: g.file, download: g.file, textContent: "⬇ Download" })
+    el("a", { className: "btn dl", href: g.file, download: g.file, textContent: "⬇", title: "Download " + g.name, ariaLabel: "Download " + g.name })
   ]);
 }
-// Grown-up games sit inside an "Adult Games" folder row you open first
-let adultOpen = false;
 function renderReady(){
-  const ul = document.getElementById("ready");
-  const kids = READY.filter(g => g.section !== "adult");
-  const adults = READY.filter(g => g.section === "adult");
-  const rows = kids.map(readyRow);
-  if (adults.length){
-    const folder = el("li", { className: "folder" + (adultOpen ? " open" : ""), title: "Open Adult Games" }, [
-      el("span", { className: "emoji", textContent: "🔒" }),
-      el("span", { className: "name", innerHTML: "Adult Games <span class=\"sub\">" + adults.map(g => g.name).join(" · ") + "</span>" }),
-      el("span", { className: "chev", textContent: "▶" })
-    ]);
-    const list = el("ul", { className: "folderList" + (adultOpen ? " open" : "") }, adults.map(readyRow));
-    folder.onclick = () => { adultOpen = !adultOpen; folder.classList.toggle("open", adultOpen); list.classList.toggle("open", adultOpen); };
-    rows.push(folder, list);
-  }
-  ul.replaceChildren(...rows);
+  document.getElementById("ready").replaceChildren(...READY.map(readyRow));
   document.getElementById("c-ready").textContent = READY.length;
 }
 
