@@ -106,6 +106,12 @@
     "color": "#ffd15c"
   },
   {
+    "name": "Mesa Putt",
+    "emoji": "⛳",
+    "file": "mesa-putt.html",
+    "color": "#c44a30"
+  },
+  {
     "name": "Minesweeper",
     "emoji": "💣",
     "file": "minesweeper.html",
