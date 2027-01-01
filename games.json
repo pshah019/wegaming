@@ -202,5 +202,12 @@
     "file": "wheels-down.html",
     "color": "#f2651f",
     "section": "adult"
+  },
+  {
+    "name": "Double Top",
+    "emoji": "🎯",
+    "file": "double-top.html",
+    "color": "#1f8a99",
+    "section": "adult"
   }
 ]
