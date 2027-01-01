@@ -566,6 +566,7 @@ $('back').onclick=()=>show(false);$('undo').onclick=undo;$('help').onclick=rules
 // on WeGaming: inside the kids app the page is framed by the same site, so ask it to close; opened directly, go home
 let framed=false;try{framed=self!==top&&parent.location.origin===location.origin}catch(e){}
 const direct=self===top&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname);
+if(framed)parent.postMessage({wegaming:'ready'},location.origin);
 if(framed||direct){$('site').hidden=false;$('site').onclick=()=>{if(framed)parent.postMessage({wegaming:'exit'},location.origin);else location.href='/'}}
 
 /* pointer, touch and keyboard */
